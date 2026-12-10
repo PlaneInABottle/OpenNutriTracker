@@ -1,0 +1,324 @@
+recipe_name,recipe_description,recipe_servings,recipe_total_weight_g,recipe_tags,ingredient_name,ingredient_brands,ingredient_amount,ingredient_unit,ingredient_kcal_100,ingredient_carbs_100,ingredient_fat_100,ingredient_protein_100,ingredient_sugars_100,ingredient_sat_fat_100,ingredient_fiber_100
+Pirinç Pilavı,Tereyağlı sade pirinç pilavı,2,190,"pilav,tereyağlı",Pirinç,,60,g,341,75.67,0.44,6.84,0,,3.46
+Pirinç Pilavı,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Kavurmalı Pilav,Kavurmalı tereyağlı pilav,2,180,"pilav,kavurma",Pirinç,,60,g,341,75.67,0.44,6.84,0,,3.46
+Kavurmalı Pilav,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Kavurmalı Pilav,,,,,Kavurma,,30,g,463,0,38.27,29.69,,,
+Mercimek Çorbası,Kırmızı mercimek çorbası,1,250,"çorba,mercimek",Kırmızı mercimek,,25,g,322,41.94,1.57,25.81,0.31,,18.67
+Mercimek Çorbası,,,,,Un,,5,g,350,71.76,1.44,10.66,1.89,,3.76
+Mercimek Çorbası,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Mercimek Çorbası,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Mercimek Çorbası,,,,,Soğan,,10,g,40,7.88,0.18,1.16,5.67,,1.23
+Mercimek Çorbası,,,,,Havuç,,10,g,37,6.5,0.2,0.89,4.89,,2.58
+Menemen,Domatesli biberli menemen,1,220,"kahvaltı,yumurta",Yumurta,,100,g,140,0,9.69,13.13,0,2.53,
+Menemen,,,,,Domates,,100,g,19,2.86,0.2,0.89,2.33,,1.1
+Menemen,,,,,Yeşil biber,,30,g,28,4.85,0.13,0.76,3.99,,1.93
+Menemen,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Menemen,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Sucuklu Yumurta,Sucuklu yumurta,1,150,"kahvaltı,yumurta",Yumurta,,100,g,140,0,9.69,13.13,0,2.53,
+Sucuklu Yumurta,,,,,Sucuk,,30,g,395,2.12,35.06,15.81,,18.28,3.7
+Sucuklu Yumurta,,,,,Tereyağı,,5,g,753,0.85,83.22,0.19,0.36,54.08,
+Kuru Fasulye,Salçalı etsiz kuru fasulye,1,250,"baklagil,ana yemek",Kuru fasulye,,50,g,281,29.42,1.35,21.75,3.55,,32.17
+Kuru Fasulye,,,,,Soğan,,10,g,40,7.88,0.18,1.16,5.67,,1.23
+Kuru Fasulye,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Kuru Fasulye,,,,,Ayçiçek yağı,,5,g,900,0,100,0,,10.38,0
+Nohut Yemeği,Salçalı nohut yemeği,1,250,"baklagil,ana yemek",Nohut,,50,g,334,41.35,5.33,18.56,3.53,,23.03
+Nohut Yemeği,,,,,Soğan,,10,g,40,7.88,0.18,1.16,5.67,,1.23
+Nohut Yemeği,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Nohut Yemeği,,,,,Ayçiçek yağı,,5,g,900,0,100,0,,10.38,0
+Tavuk Sote,Sebzeli tavuk sote,1,200,"tavuk,ana yemek",Tavuk göğsü,,120,g,121,0,3.78,21.7,,1.2,
+Tavuk Sote,,,,,Soğan,,30,g,40,7.88,0.18,1.16,5.67,,1.23
+Tavuk Sote,,,,,Yeşil biber,,30,g,28,4.85,0.13,0.76,3.99,,1.93
+Tavuk Sote,,,,,Domates,,30,g,19,2.86,0.2,0.89,2.33,,1.1
+Tavuk Sote,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Salçalı Makarna,Salçalı sade makarna,1,180,"makarna,ana yemek",Makarna,,60,g,356,74.36,1.85,8.44,2.3,,4.21
+Salçalı Makarna,,,,,Salça,,10,g,97,16.64,0.52,4.56,,,3.58
+Salçalı Makarna,,,,,Ayçiçek yağı,,8,g,900,0,100,0,,10.38,0
+Kısır,Domatesli maydanozlu kısır,2,250,"meze,bulgur",Bulgur,,60,g,357,64.97,3.95,12.08,,,6.79
+Kısır,,,,,Salça,,10,g,97,16.64,0.52,4.56,,,3.58
+Kısır,,,,,Ayçiçek yağı,,15,g,900,0,100,0,,10.38,0
+Kısır,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Kısır,,,,,Domates,,20,g,19,2.86,0.2,0.89,2.33,,1.1
+Kısır,,,,,Maydanoz,,10,g,37,2.82,0.56,3.39,0.78,,3.42
+Tavuk Pilav,Tavuklu tereyağlı pilav,2,300,"pilav,tavuk",Tavuk but,,120,g,212,0,12.82,24.04,,5.02,
+Tavuk Pilav,,,,,Pirinç,,60,g,341,75.67,0.44,6.84,0,,3.46
+Tavuk Pilav,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Tavuk Pilav,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Tavuk Pilav,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Karnıyarık,Kıymalı karnıyarık,1,250,"patlıcan,ana yemek",Patlıcan,,200,g,23,3.13,0.23,0.94,2.11,,2.51
+Karnıyarık,,,,,Dana kıyma,,60,g,254,0,20,17.2,0,7.7,0
+Karnıyarık,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Karnıyarık,,,,,Domates,,30,g,19,2.86,0.2,0.89,2.33,,1.1
+Karnıyarık,,,,,Yeşil biber,,20,g,28,4.85,0.13,0.76,3.99,,1.93
+Karnıyarık,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Karnıyarık,,,,,Ayçiçek yağı,,15,g,900,0,100,0,,10.38,0
+İmam Bayıldı,Zeytinyağlı imam bayıldı,1,250,"patlıcan,zeytinyağlı",Patlıcan,,250,g,23,3.13,0.23,0.94,2.11,,2.51
+İmam Bayıldı,,,,,Soğan,,30,g,40,7.88,0.18,1.16,5.67,,1.23
+İmam Bayıldı,,,,,Domates,,50,g,19,2.86,0.2,0.89,2.33,,1.1
+İmam Bayıldı,,,,,Sarımsak,,5,g,129,24.48,0.54,5.21,1.66,,2.64
+İmam Bayıldı,,,,,Zeytinyağı,,15,g,900,0,100,0,,15.86,0
+Taze Fasulye,Zeytinyağlı taze fasulye,1,250,"sebze,zeytinyağlı",Taze fasulye,,250,g,44,6.99,0.37,2.2,2.14,,2.08
+Taze Fasulye,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Taze Fasulye,,,,,Domates,,50,g,19,2.86,0.2,0.89,2.33,,1.1
+Taze Fasulye,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Taze Fasulye,,,,,Zeytinyağı,,10,g,900,0,100,0,,15.86,0
+Ispanak Yemeği,Pirinçli ıspanak yemeği,1,250,"sebze,ana yemek",Ispanak,,300,g,24,1.37,0.49,2.49,0.56,,2.27
+Ispanak Yemeği,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Ispanak Yemeği,,,,,Pirinç,,15,g,341,75.67,0.44,6.84,0,,3.46
+Ispanak Yemeği,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Ispanak Yemeği,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Izgara Köfte,Izgara köfte,1,150,"köfte,ana yemek",Dana kıyma,,120,g,254,0,20,17.2,0,7.7,0
+Izgara Köfte,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Izgara Köfte,,,,,Ekmek,,20,g,276,50.13,3.22,9.41,,,4.32
+Izgara Köfte,,,,,Yumurta,,20,g,140,0,9.69,13.13,0,2.53,
+Sulu Köfte,Sebzeli sulu köfte,1,300,"köfte,ana yemek",Dana kıyma,,80,g,254,0,20,17.2,0,7.7,0
+Sulu Köfte,,,,,Pirinç,,20,g,341,75.67,0.44,6.84,0,,3.46
+Sulu Köfte,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Sulu Köfte,,,,,Domates,,30,g,19,2.86,0.2,0.89,2.33,,1.1
+Sulu Köfte,,,,,Patates,,50,g,68,14.37,0.23,1.48,0.79,,1.44
+Sulu Köfte,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Sulu Köfte,,,,,Ayçiçek yağı,,5,g,900,0,100,0,,10.38,0
+Hamsi Tava,Galeta unlu hamsi tava,1,180,"balık,ana yemek",Hamsi,,200,g,197,0,14.36,16.95,,4.31,
+Hamsi Tava,,,,,Galeta unu,,20,g,390,74.94,4.79,10.21,5.03,,3.2
+Hamsi Tava,,,,,Ayçiçek yağı,,15,g,900,0,100,0,,10.38,0
+Çoban Salatası,Domatesli salatalıklı çoban salatası,1,250,"salata,meze",Domates,,150,g,19,2.86,0.2,0.89,2.33,,1.1
+Çoban Salatası,,,,,Salatalık,,100,g,16,2.75,0.32,0.37,1.67,,0.52
+Çoban Salatası,,,,,Yeşil biber,,30,g,28,4.85,0.13,0.76,3.99,,1.93
+Çoban Salatası,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Çoban Salatası,,,,,Maydanoz,,10,g,37,2.82,0.56,3.39,0.78,,3.42
+Çoban Salatası,,,,,Zeytinyağı,,10,g,900,0,100,0,,15.86,0
+Çoban Salatası,,,,,Limon,,10,g,39,7.81,0.15,1.15,2.35,,1.13
+Cacık,Yoğurtlu salatalık cacığı,1,250,"meze,süt ürünü",Yoğurt,,150,g,69,4.24,3.8,4.53,4.28,2.27,
+Cacık,,,,,Salatalık,,100,g,16,2.75,0.32,0.37,1.67,,0.52
+Cacık,,,,,Sarımsak,,5,g,129,24.48,0.54,5.21,1.66,,2.64
+Cacık,,,,,Zeytinyağı,,5,g,900,0,100,0,,15.86,0
+Mercimek Köftesi,Kırmızı mercimek köftesi,3,300,"meze,baklagil",Kırmızı mercimek,,100,g,322,41.94,1.57,25.81,0.31,,18.67
+Mercimek Köftesi,,,,,Bulgur,,50,g,357,64.97,3.95,12.08,,,6.79
+Mercimek Köftesi,,,,,Soğan,,30,g,40,7.88,0.18,1.16,5.67,,1.23
+Mercimek Köftesi,,,,,Salça,,10,g,97,16.64,0.52,4.56,,,3.58
+Mercimek Köftesi,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Tarhana Çorbası,Tarhana çorbası,1,250,"çorba,tarhana",Tarhana,,25,g,317,54.92,3.06,14.37,,,6.15
+Tarhana Çorbası,,,,,Tereyağı,,5,g,753,0.85,83.22,0.19,0.36,54.08,
+Tarhana Çorbası,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Yayla Çorbası,Yoğurtlu yayla çorbası,1,250,"çorba,yoğurt",Yoğurt,,100,g,69,4.24,3.8,4.53,4.28,2.27,
+Yayla Çorbası,,,,,Pirinç,,10,g,341,75.67,0.44,6.84,0,,3.46
+Yayla Çorbası,,,,,Yumurta,,20,g,140,0,9.69,13.13,0,2.53,
+Yayla Çorbası,,,,,Un,,5,g,350,71.76,1.44,10.66,1.89,,3.76
+Yayla Çorbası,,,,,Tereyağı,,5,g,753,0.85,83.22,0.19,0.36,54.08,
+Sütlaç,Fırın sütlaç,1,200,"tatlı,süt",Süt,,200,g,58,5.57,2.77,2.82,,1.69,0
+Sütlaç,,,,,Pirinç,,20,g,341,75.67,0.44,6.84,0,,3.46
+Sütlaç,,,,,Şeker,,30,g,400,99.92,0,0,98.8,,0
+Kaşarlı Tost,Kaşarlı tost,1,85,"kahvaltı,tost",Ekmek,,50,g,276,50.13,3.22,9.41,,,4.32
+Kaşarlı Tost,,,,,Kaşar peyniri,,30,g,381,3.14,29.4,26.03,0.14,18.16,0
+Kaşarlı Tost,,,,,Tereyağı,,5,g,753,0.85,83.22,0.19,0.36,54.08,
+Peynirli Gözleme,Peynirli gözleme,1,150,"kahvaltı,hamur işi",Yufka,,100,g,242,50.11,0.88,6.84,,,3.1
+Peynirli Gözleme,,,,,Beyaz peynir,,50,g,309,8.21,23.55,16.01,2.25,15.2,0
+Peynirli Gözleme,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Peynirli Börek,Peynirli börek,1,180,"kahvaltı,hamur işi",Yufka,,100,g,242,50.11,0.88,6.84,,,3.1
+Peynirli Börek,,,,,Beyaz peynir,,40,g,309,8.21,23.55,16.01,2.25,15.2,0
+Peynirli Börek,,,,,Yumurta,,20,g,140,0,9.69,13.13,0,2.53,
+Peynirli Börek,,,,,Süt,,30,g,58,5.57,2.77,2.82,,1.69,0
+Peynirli Börek,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Ezogelin Çorbası,Ezogelin çorbası,1,250,"çorba,mercimek",Kırmızı mercimek,,15,g,322,41.94,1.57,25.81,0.31,,18.67
+Ezogelin Çorbası,,,,,Pirinç,,5,g,341,75.67,0.44,6.84,0,,3.46
+Ezogelin Çorbası,,,,,Bulgur,,5,g,357,64.97,3.95,12.08,,,6.79
+Ezogelin Çorbası,,,,,Un,,5,g,350,71.76,1.44,10.66,1.89,,3.76
+Ezogelin Çorbası,,,,,Tereyağı,,5,g,753,0.85,83.22,0.19,0.36,54.08,
+Ezogelin Çorbası,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Ezogelin Çorbası,,,,,Soğan,,10,g,40,7.88,0.18,1.16,5.67,,1.23
+Domates Çorbası,Domates çorbası,1,250,"çorba,domates",Domates,,200,g,19,2.86,0.2,0.89,2.33,,1.1
+Domates Çorbası,,,,,Un,,10,g,350,71.76,1.44,10.66,1.89,,3.76
+Domates Çorbası,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Domates Çorbası,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Domates Çorbası,,,,,Süt,,30,g,58,5.57,2.77,2.82,,1.69,0
+Domates Çorbası,,,,,Soğan,,10,g,40,7.88,0.18,1.16,5.67,,1.23
+Etli Kuru Fasulye,Etli kuru fasulye,1,250,"baklagil,et",Kuru fasulye,,50,g,281,29.42,1.35,21.75,3.55,,32.17
+Etli Kuru Fasulye,,,,,Dana eti,,40,g,125,0,4.59,20.99,,2.37,
+Etli Kuru Fasulye,,,,,Soğan,,15,g,40,7.88,0.18,1.16,5.67,,1.23
+Etli Kuru Fasulye,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Etli Kuru Fasulye,,,,,Ayçiçek yağı,,5,g,900,0,100,0,,10.38,0
+Etli Kuru Fasulye,,,,,Domates,,20,g,19,2.86,0.2,0.89,2.33,,1.1
+Etli Kuru Fasulye,,,,,Yeşil biber,,10,g,28,4.85,0.13,0.76,3.99,,1.93
+Etli Nohut,Etli nohut,1,250,"baklagil,et",Nohut,,50,g,334,41.35,5.33,18.56,3.53,,23.03
+Etli Nohut,,,,,Dana eti,,40,g,125,0,4.59,20.99,,2.37,
+Etli Nohut,,,,,Soğan,,15,g,40,7.88,0.18,1.16,5.67,,1.23
+Etli Nohut,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Etli Nohut,,,,,Ayçiçek yağı,,5,g,900,0,100,0,,10.38,0
+Etli Nohut,,,,,Domates,,20,g,19,2.86,0.2,0.89,2.33,,1.1
+Etli Nohut,,,,,Yeşil biber,,10,g,28,4.85,0.13,0.76,3.99,,1.93
+Türlü,Karışık sebze türlüsü,1,300,"sebze,ana yemek",Patlıcan,,50,g,23,3.13,0.23,0.94,2.11,,2.51
+Türlü,,,,,Kabak,,50,g,18,2.48,0.24,0.68,2.08,,1.63
+Türlü,,,,,Taze fasulye,,50,g,44,6.99,0.37,2.2,2.14,,2.08
+Türlü,,,,,Patates,,50,g,68,14.37,0.23,1.48,0.79,,1.44
+Türlü,,,,,Havuç,,30,g,37,6.5,0.2,0.89,4.89,,2.58
+Türlü,,,,,Bezelye,,30,g,92,12.22,0.82,6.49,1.36,,5.11
+Türlü,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Türlü,,,,,Domates,,30,g,19,2.86,0.2,0.89,2.33,,1.1
+Türlü,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Türlü,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+İzmir Köfte,Patatesli İzmir köfte,1,300,"köfte,ana yemek",Dana kıyma,,80,g,254,0,20,17.2,0,7.7,0
+İzmir Köfte,,,,,Ekmek,,20,g,276,50.13,3.22,9.41,,,4.32
+İzmir Köfte,,,,,Yumurta,,20,g,140,0,9.69,13.13,0,2.53,
+İzmir Köfte,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+İzmir Köfte,,,,,Patates,,100,g,68,14.37,0.23,1.48,0.79,,1.44
+İzmir Köfte,,,,,Domates,,30,g,19,2.86,0.2,0.89,2.33,,1.1
+İzmir Köfte,,,,,Yeşil biber,,20,g,28,4.85,0.13,0.76,3.99,,1.93
+İzmir Köfte,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+İzmir Köfte,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Tavuk Şiş,Izgara tavuk şiş,1,200,"tavuk,ana yemek",Tavuk göğsü,,150,g,121,0,3.78,21.7,,1.2,
+Tavuk Şiş,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Tavuk Şiş,,,,,Yeşil biber,,30,g,28,4.85,0.13,0.76,3.99,,1.93
+Tavuk Şiş,,,,,Domates,,30,g,19,2.86,0.2,0.89,2.33,,1.1
+Tavuk Şiş,,,,,Ayçiçek yağı,,5,g,900,0,100,0,,10.38,0
+Fırında Tavuk,Patatesli fırında tavuk,1,300,"tavuk,ana yemek",Tavuk but,,150,g,212,0,12.82,24.04,,5.02,
+Fırında Tavuk,,,,,Patates,,150,g,68,14.37,0.23,1.48,0.79,,1.44
+Fırında Tavuk,,,,,Havuç,,50,g,37,6.5,0.2,0.89,4.89,,2.58
+Fırında Tavuk,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Fırında Tavuk,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Et Sote,Sebzeli et sote,1,200,"et,ana yemek",Dana eti,,120,g,125,0,4.59,20.99,,2.37,
+Et Sote,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Et Sote,,,,,Yeşil biber,,30,g,28,4.85,0.13,0.76,3.99,,1.93
+Et Sote,,,,,Domates,,30,g,19,2.86,0.2,0.89,2.33,,1.1
+Et Sote,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Biber Dolma,Kıymalı biber dolma,1,300,"dolma,ana yemek",Dolmalık biber,,200,g,23,4.23,0.11,0.68,1.99,,1.29
+Biber Dolma,,,,,Pirinç,,50,g,341,75.67,0.44,6.84,0,,3.46
+Biber Dolma,,,,,Dana kıyma,,40,g,254,0,20,17.2,0,7.7,0
+Biber Dolma,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Biber Dolma,,,,,Salça,,10,g,97,16.64,0.52,4.56,,,3.58
+Biber Dolma,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Biber Dolma,,,,,Nane,,1,g,41,1.6,0.88,3.37,0.29,,6.69
+Yaprak Sarma,Zeytinyağlı yaprak sarma,1,250,"sarma,zeytinyağlı",Asma yaprağı,,100,g,49,0.33,1.62,3.5,,,9.68
+Yaprak Sarma,,,,,Pirinç,,60,g,341,75.67,0.44,6.84,0,,3.46
+Yaprak Sarma,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Yaprak Sarma,,,,,Salça,,10,g,97,16.64,0.52,4.56,,,3.58
+Yaprak Sarma,,,,,Zeytinyağı,,15,g,900,0,100,0,,15.86,0
+Yaprak Sarma,,,,,Nane,,1,g,41,1.6,0.88,3.37,0.29,,6.69
+Mücver,Kabak mücveri,2,400,"sebze,kızartma",Kabak,,300,g,18,2.48,0.24,0.68,2.08,,1.63
+Mücver,,,,,Yumurta,,100,g,140,0,9.69,13.13,0,2.53,
+Mücver,,,,,Un,,50,g,350,71.76,1.44,10.66,1.89,,3.76
+Mücver,,,,,Beyaz peynir,,30,g,309,8.21,23.55,16.01,2.25,15.2,0
+Mücver,,,,,Ayçiçek yağı,,15,g,900,0,100,0,,10.38,0
+Çiğ Köfte,Etsiz çiğ köfte,3,300,"meze,bulgur",Bulgur,,150,g,357,64.97,3.95,12.08,,,6.79
+Çiğ Köfte,,,,,Salça,,30,g,97,16.64,0.52,4.56,,,3.58
+Çiğ Köfte,,,,,Soğan,,50,g,40,7.88,0.18,1.16,5.67,,1.23
+Çiğ Köfte,,,,,Ayçiçek yağı,,20,g,900,0,100,0,,10.38,0
+Çiğ Köfte,,,,,Domates,,30,g,19,2.86,0.2,0.89,2.33,,1.1
+Çiğ Köfte,,,,,Maydanoz,,10,g,37,2.82,0.56,3.39,0.78,,3.42
+Fırın Makarna,Kıymalı fırın makarna,2,400,"makarna,ana yemek",Makarna,,100,g,356,74.36,1.85,8.44,2.3,,4.21
+Fırın Makarna,,,,,Dana kıyma,,50,g,254,0,20,17.2,0,7.7,0
+Fırın Makarna,,,,,Süt,,100,g,58,5.57,2.77,2.82,,1.69,0
+Fırın Makarna,,,,,Un,,10,g,350,71.76,1.44,10.66,1.89,,3.76
+Fırın Makarna,,,,,Kaşar peyniri,,30,g,381,3.14,29.4,26.03,0.14,18.16,0
+Fırın Makarna,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Peynirli Makarna,Peynirli makarna,2,300,"makarna,ana yemek",Makarna,,100,g,356,74.36,1.85,8.44,2.3,,4.21
+Peynirli Makarna,,,,,Beyaz peynir,,50,g,309,8.21,23.55,16.01,2.25,15.2,0
+Peynirli Makarna,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Baklava,Cevizli baklava,6,300,"tatlı,baklava",Yufka,,100,g,242,50.11,0.88,6.84,,,3.1
+Baklava,,,,,Ceviz,,50,g,679,3.68,64.82,14.57,,7.72,11.5
+Baklava,,,,,Şeker,,60,g,400,99.92,0,0,98.8,,0
+Baklava,,,,,Tereyağı,,40,g,753,0.85,83.22,0.19,0.36,54.08,
+Muhallebi,Sade muhallebi,2,350,"tatlı,süt",Süt,,300,g,58,5.57,2.77,2.82,,1.69,0
+Muhallebi,,,,,Şeker,,40,g,400,99.92,0,0,98.8,,0
+Muhallebi,,,,,Nişasta,,20,g,370,90.58,0.78,0.19,,,
+Haydari,Sarımsaklı yoğurtlu haydari,2,250,"meze,yoğurt",Yoğurt,,200,g,69,4.24,3.8,4.53,4.28,2.27,
+Haydari,,,,,Beyaz peynir,,30,g,309,8.21,23.55,16.01,2.25,15.2,0
+Haydari,,,,,Sarımsak,,5,g,129,24.48,0.54,5.21,1.66,,2.64
+Haydari,,,,,Zeytinyağı,,10,g,900,0,100,0,,15.86,0
+Haydari,,,,,Nane,,1,g,41,1.6,0.88,3.37,0.29,,6.69
+Bezelye Yemeği,Havuçlu bezelye yemeği,1,300,"sebze,ana yemek",Bezelye,,200,g,92,12.22,0.82,6.49,1.36,,5.11
+Bezelye Yemeği,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Bezelye Yemeği,,,,,Havuç,,30,g,37,6.5,0.2,0.89,4.89,,2.58
+Bezelye Yemeği,,,,,Patates,,50,g,68,14.37,0.23,1.48,0.79,,1.44
+Bezelye Yemeği,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Bezelye Yemeği,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Pırasa Yemeği,Pirinçli pırasa yemeği,1,300,"sebze,ana yemek",Pırasa,,300,g,34,5.9,0.33,0.26,3.61,,3.01
+Pırasa Yemeği,,,,,Pirinç,,15,g,341,75.67,0.44,6.84,0,,3.46
+Pırasa Yemeği,,,,,Havuç,,30,g,37,6.5,0.2,0.89,4.89,,2.58
+Pırasa Yemeği,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Pırasa Yemeği,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Lahmacun,Kıymalı lahmacun,2,300,"lahmacun,sokak yemeği",Un,,150,g,350,71.76,1.44,10.66,1.89,,3.76
+Lahmacun,,,,,Dana kıyma,,100,g,254,0,20,17.2,0,7.7,0
+Lahmacun,,,,,Soğan,,50,g,40,7.88,0.18,1.16,5.67,,1.23
+Lahmacun,,,,,Sarımsak,,5,g,129,24.48,0.54,5.21,1.66,,2.64
+Lahmacun,,,,,Salça,,20,g,97,16.64,0.52,4.56,,,3.58
+Lahmacun,,,,,Maydanoz,,10,g,37,2.82,0.56,3.39,0.78,,3.42
+Lahmacun,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Mantı,Yoğurtlu tereyağlı mantı,3,500,"mantı,hamur işi",Un,,200,g,350,71.76,1.44,10.66,1.89,,3.76
+Mantı,,,,,Yumurta,,50,g,140,0,9.69,13.13,0,2.53,
+Mantı,,,,,Dana kıyma,,100,g,254,0,20,17.2,0,7.7,0
+Mantı,,,,,Soğan,,30,g,40,7.88,0.18,1.16,5.67,,1.23
+Mantı,,,,,Yoğurt,,100,g,69,4.24,3.8,4.53,4.28,2.27,
+Mantı,,,,,Tereyağı,,15,g,753,0.85,83.22,0.19,0.36,54.08,
+Mantı,,,,,Nane,,1,g,41,1.6,0.88,3.37,0.29,,6.69
+Künefe,Peynirli tel kadayıf künefe,4,400,"tatlı,künefe",Tel kadayıf,,150,g,315,64.16,2.08,8.27,,,3.22
+Künefe,,,,,Beyaz peynir,,100,g,309,8.21,23.55,16.01,2.25,15.2,0
+Künefe,,,,,Tereyağı,,40,g,753,0.85,83.22,0.19,0.36,54.08,
+Künefe,,,,,Şeker,,50,g,400,99.92,0,0,98.8,,0
+Tavuk Döner Dürüm,Yoğurtlu tavuk döner dürüm,1,300,"döner,tavuk,sokak yemeği",Tavuk but,,120,g,212,0,12.82,24.04,,5.02,
+Tavuk Döner Dürüm,,,,,Lavaş,,80,g,284,57.51,2.23,7,,,3.16
+Tavuk Döner Dürüm,,,,,Soğan,,30,g,40,7.88,0.18,1.16,5.67,,1.23
+Tavuk Döner Dürüm,,,,,Domates,,50,g,19,2.86,0.2,0.89,2.33,,1.1
+Tavuk Döner Dürüm,,,,,Marul,,20,g,17,2.34,0.2,0.8,1.74,,1.32
+Tavuk Döner Dürüm,,,,,Yoğurt,,20,g,69,4.24,3.8,4.53,4.28,2.27,
+Tavuk Döner Dürüm,,,,,Sarımsak,,2,g,129,24.48,0.54,5.21,1.66,,2.64
+Tavuk Döner Dürüm,,,,,Ayçiçek yağı,,5,g,900,0,100,0,,10.38,0
+Adana Kebap,Kuzu kıymalı Adana kebap,1,180,"kebap,ızgara,acı",Kuzu kıyma,,150,g,282,0,23.4,16.6,0,10.2,0
+Adana Kebap,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Adana Kebap,,,,,Kırmızı biber,,30,g,28,4.94,0.21,0.89,2.38,,1.61
+Adana Kebap,,,,,Maydanoz,,5,g,37,2.82,0.56,3.39,0.78,,3.42
+Adana Kebap,,,,,Ayçiçek yağı,,5,g,900,0,100,0,,10.38,0
+İskender Kebap,"Pide üzeri döner, yoğurt ve tereyağlı sos",1,350,"kebap,ana yemek",Dana eti,,150,g,125,0,4.59,20.99,,2.37,
+İskender Kebap,,,,,Ekmek,,100,g,276,50.13,3.22,9.41,,,4.32
+İskender Kebap,,,,,Yoğurt,,50,g,69,4.24,3.8,4.53,4.28,2.27,
+İskender Kebap,,,,,Domates,,50,g,19,2.86,0.2,0.89,2.33,,1.1
+İskender Kebap,,,,,Tereyağı,,20,g,753,0.85,83.22,0.19,0.36,54.08,
+İskender Kebap,,,,,Salça,,10,g,97,16.64,0.52,4.56,,,3.58
+Tantuni,Mersin usulü et tantuni,1,250,"tantuni,sokak yemeği",Dana eti,,120,g,125,0,4.59,20.99,,2.37,
+Tantuni,,,,,Lavaş,,80,g,284,57.51,2.23,7,,,3.16
+Tantuni,,,,,Soğan,,30,g,40,7.88,0.18,1.16,5.67,,1.23
+Tantuni,,,,,Domates,,50,g,19,2.86,0.2,0.89,2.33,,1.1
+Tantuni,,,,,Maydanoz,,10,g,37,2.82,0.56,3.39,0.78,,3.42
+Tantuni,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Hünkar Beğendi,Köz patlıcan beğendi üzeri et sote,1,450,"patlıcan,ana yemek",Patlıcan,,200,g,23,3.13,0.23,0.94,2.11,,2.51
+Hünkar Beğendi,,,,,Dana eti,,150,g,125,0,4.59,20.99,,2.37,
+Hünkar Beğendi,,,,,Süt,,100,g,58,5.57,2.77,2.82,,1.69,0
+Hünkar Beğendi,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Hünkar Beğendi,,,,,Domates,,50,g,19,2.86,0.2,0.89,2.33,,1.1
+Hünkar Beğendi,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Hünkar Beğendi,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Hünkar Beğendi,,,,,Un,,10,g,350,71.76,1.44,10.66,1.89,,3.76
+Hünkar Beğendi,,,,,Kaşar peyniri,,30,g,381,3.14,29.4,26.03,0.14,18.16,0
+Hünkar Beğendi,,,,,Tereyağı,,15,g,753,0.85,83.22,0.19,0.36,54.08,
+Beyti Kebap,Yufka sarılı kıymalı beyti,1,250,"kebap,ana yemek",Dana kıyma,,120,g,254,0,20,17.2,0,7.7,0
+Beyti Kebap,,,,,Yufka,,60,g,242,50.11,0.88,6.84,,,3.1
+Beyti Kebap,,,,,Yoğurt,,50,g,69,4.24,3.8,4.53,4.28,2.27,
+Beyti Kebap,,,,,Domates,,50,g,19,2.86,0.2,0.89,2.33,,1.1
+Beyti Kebap,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Beyti Kebap,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Beyti Kebap,,,,,Maydanoz,,5,g,37,2.82,0.56,3.39,0.78,,3.42
+Çökertme Kebabı,"Patates yatağında et, yoğurt ve domates sosu",1,380,"kebap,patates,ana yemek",Dana eti,,200,g,125,0,4.59,20.99,,2.37,
+Çökertme Kebabı,,,,,Patates,,150,g,68,14.37,0.23,1.48,0.79,,1.44
+Çökertme Kebabı,,,,,Yoğurt,,100,g,69,4.24,3.8,4.53,4.28,2.27,
+Çökertme Kebabı,,,,,Domates,,50,g,19,2.86,0.2,0.89,2.33,,1.1
+Çökertme Kebabı,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Çökertme Kebabı,,,,,Ayçiçek yağı,,10,g,900,0,100,0,,10.38,0
+Kazandibi,Karamelize sütlü kazandibi,6,600,"tatlı,sütlü tatlı",Süt,,500,g,58,5.57,2.77,2.82,,1.69,0
+Kazandibi,,,,,Şeker,,80,g,400,99.92,0,0,98.8,,0
+Kazandibi,,,,,Nişasta,,30,g,370,90.58,0.78,0.19,,,
+Kazandibi,,,,,Un,,10,g,350,71.76,1.44,10.66,1.89,,3.76
+Kazandibi,,,,,Tereyağı,,10,g,753,0.85,83.22,0.19,0.36,54.08,
+Etli Ekmek,Konya usulü etli ekmek,2,350,"etli ekmek,konya,hamur işi",Un,,150,g,350,71.76,1.44,10.66,1.89,,3.76
+Etli Ekmek,,,,,Dana kıyma,,100,g,254,0,20,17.2,0,7.7,0
+Etli Ekmek,,,,,Soğan,,30,g,40,7.88,0.18,1.16,5.67,,1.23
+Etli Ekmek,,,,,Domates,,30,g,19,2.86,0.2,0.89,2.33,,1.1
+Etli Ekmek,,,,,Yeşil biber,,20,g,28,4.85,0.13,0.76,3.99,,1.93
+Etli Ekmek,,,,,Maydanoz,,5,g,37,2.82,0.56,3.39,0.78,,3.42
+Etli Ekmek,,,,,Ayçiçek yağı,,5,g,900,0,100,0,,10.38,0
+Piliç Topkapı,İç pilavlı fırın tavuk but,2,350,"tavuk,pilav,ana yemek",Tavuk but,,200,g,212,0,12.82,24.04,,5.02,
+Piliç Topkapı,,,,,Pirinç,,60,g,341,75.67,0.44,6.84,0,,3.46
+Piliç Topkapı,,,,,Tereyağı,,15,g,753,0.85,83.22,0.19,0.36,54.08,
+Piliç Topkapı,,,,,Soğan,,20,g,40,7.88,0.18,1.16,5.67,,1.23
+Piliç Topkapı,,,,,Badem,,10,g,600,10.36,50.22,20.57,2.7,3.82,12
+Piliç Topkapı,,,,,Kuş üzümü,,10,g,322,74.69,0.64,2,,,4.5
+Piliç Topkapı,,,,,Salça,,5,g,97,16.64,0.52,4.56,,,3.58
+Piliç Topkapı,,,,,Ayçiçek yağı,,5,g,900,0,100,0,,10.38,0

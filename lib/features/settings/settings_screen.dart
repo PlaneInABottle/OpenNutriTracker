@@ -33,6 +33,7 @@ import 'package:opennutritracker/features/settings/presentation/bloc/settings_bl
 import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/export_import_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/import_custom_food_data_dialog.dart';
+import 'package:opennutritracker/features/settings/presentation/widgets/server_sync_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/food_sources_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/health_sync_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/nutrient_visibility_screen.dart';
@@ -597,6 +598,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => _showImportCustomFoodDataDialog(context),
                   ),
                   SettingsTile(
+                    identifier: 'settings-server-sync',
+                    palette: palette,
+                    icon: Icons.cloud_sync_rounded,
+                    title: S.of(context).serverSyncLabel,
+                    subtitle: S.of(context).serverSyncSubtitle,
+                    onTap: () => _showServerSyncDialog(context),
+                  ),
+                  SettingsTile(
                     palette: palette,
                     icon: Icons.import_export_rounded,
                     title: S.of(context).exportImportAppDataLabel,
@@ -1088,6 +1097,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _showExportImportDialog(BuildContext context) {
     showDialog(context: context, builder: (context) => ExportImportDialog());
+  }
+
+  void _showServerSyncDialog(BuildContext context) {
+    showDialog(context: context, builder: (context) => ServerSyncDialog());
   }
 
   void _showImportCustomFoodDataDialog(BuildContext context) {

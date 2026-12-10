@@ -286,6 +286,10 @@ The food database used in OpenNutriTracker is powered by [Open Food Facts](https
 
 Dietary Reference Intake values for the micronutrient panel come from the U.S. National Academies' Institute of Medicine tables. The in-app Sources & References screen (one tap from the home calorie ring or the profile BMI card) lists the peer-reviewed sources used for energy needs, BMI classification, macro distribution, MET activity calories, and non-binary calorie estimation.
 
+## Server sync (personal fork)
+
+This fork adds an optional "Update from server" sync (Settings → Update from server). Enter your library server's HTTPS address and the bearer token (`~/.config/ont-sync/token` on that server), then tap "Update now": meals, recipes and their photos are merged into the on-device library. Entries deleted on the server are kept on this device, and there is no account or sign-in beyond that token.
+
 ## License
 
 This project is licensed under the GNU General Public License v3.0. See the [LICENSE](LICENSE) file for more information.

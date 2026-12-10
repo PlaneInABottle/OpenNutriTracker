@@ -80,6 +80,10 @@ import 'package:opennutritracker/core/utils/tracked_day_reconciler.dart';
 import 'package:opennutritracker/core/utils/env.dart';
 import 'package:http/http.dart' as http;
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
+import 'package:opennutritracker/core/utils/app_const.dart';
+import 'package:opennutritracker/core/utils/library_sync_client.dart';
+import 'package:opennutritracker/core/utils/library_sync_credentials.dart';
+import 'package:opennutritracker/core/utils/ont_http_client.dart';
 import 'package:opennutritracker/features/add_meal/data/meal_items_api_factory.dart';
 import 'package:opennutritracker/features/add_meal/data/model_meal_photo_interpreter.dart';
 import 'package:opennutritracker/features/add_meal/data/model_meal_text_interpreter.dart';
@@ -140,7 +144,10 @@ import 'package:opennutritracker/features/settings/domain/usecase/import_meals_c
 import 'package:opennutritracker/features/settings/domain/usecase/import_meals_json_usecase.dart';
 import 'package:opennutritracker/features/settings/domain/usecase/import_recipes_csv_usecase.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/custom_meals_bloc.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/backup_library_usecase.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/sync_library_usecase.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/export_import_bloc.dart';
+import 'package:opennutritracker/features/settings/presentation/bloc/server_sync_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:opennutritracker/features/settings/data/tip_store.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/tip_jar_cubit.dart';
@@ -164,6 +171,16 @@ Future<void> initLocator() async {
   locator.registerLazySingleton<HiveDBProvider>(() => hiveDBProvider);
   locator.registerLazySingleton<AiCredentialStorage>(
     () => AiCredentialStorage(),
+  );
+  locator.registerLazySingleton<LibrarySyncCredentials>(
+    () => LibrarySyncCredentials(),
+  );
+  // Wraps the shared pooled client so library-sync requests carry the
+  // app's user-agent like the OFF data source's do.
+  locator.registerLazySingleton<LibrarySyncClient>(
+    () => LibrarySyncClient(
+      client: ONTHttpClient(AppConst.userAgentAppName, locator<http.Client>()),
+    ),
   );
   // One client for the app rather than one per interpret call: a fresh
   // http.Client carries its own connection pool and is never closed here,
@@ -331,6 +348,9 @@ Future<void> initLocator() async {
       locator(),
       locator(), // SettingsBloc: today's goals after an import (#1363)
     ),
+  );
+  locator.registerFactory<ServerSyncBloc>(
+    () => ServerSyncBloc(locator(), locator(), locator()),
   );
   // Lazy singleton: shared between RecipesPage's Custom Meals tab and the
   // create-from-popup flow on the same tab — both must mutate / observe the
@@ -606,6 +626,29 @@ Future<void> initLocator() async {
   );
   locator.registerLazySingleton(() => ImportMealsCsvUsecase(locator()));
   locator.registerLazySingleton(() => ImportRecipesCsvUsecase(locator()));
+  locator.registerLazySingleton(
+    () => SyncLibraryUsecase(
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+    ),
+  );
+  locator.registerLazySingleton(
+    () => BackupLibraryUsecase(
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+    ),
+  );
   locator.registerLazySingleton(() => DownloadSampleCsvUsecase());
   locator.registerLazySingleton(() => DownloadSampleJsonUsecase());
   locator.registerLazySingleton(
