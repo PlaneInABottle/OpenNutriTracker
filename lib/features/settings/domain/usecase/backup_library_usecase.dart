@@ -46,6 +46,14 @@ class BackupLibraryUsecase {
   /// failure (not configured, unauthorized, oversized, ...).
 
   Future<String> run() async {
+    try {
+      return await _run();
+    } on LibrarySyncStorageException {
+      throw const LibrarySyncFailure(LibrarySyncFailureType.storageError);
+    }
+  }
+
+  Future<String> _run() async {
     final endpoint = await _credentials.readEndpoint();
 
     final token = await _credentials.readToken();

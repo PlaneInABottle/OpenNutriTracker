@@ -76,6 +76,7 @@ import 'package:opennutritracker/core/domain/usecase/update_profile_usecase.dart
 import 'package:opennutritracker/core/domain/usecase/update_user_activity_usecase.dart';
 import 'package:opennutritracker/core/utils/config_initializer.dart';
 import 'package:opennutritracker/core/utils/off_micronutrient_repair.dart';
+import 'package:opennutritracker/core/utils/reload_diary_and_trends.dart';
 import 'package:opennutritracker/core/utils/tracked_day_reconciler.dart';
 import 'package:opennutritracker/core/utils/env.dart';
 import 'package:http/http.dart' as http;
@@ -144,7 +145,9 @@ import 'package:opennutritracker/features/settings/domain/usecase/import_meals_c
 import 'package:opennutritracker/features/settings/domain/usecase/import_meals_json_usecase.dart';
 import 'package:opennutritracker/features/settings/domain/usecase/import_recipes_csv_usecase.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/custom_meals_bloc.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/apply_diary_usecase.dart';
 import 'package:opennutritracker/features/settings/domain/usecase/backup_library_usecase.dart';
+import 'package:opennutritracker/features/settings/domain/diary_sync_store.dart';
 import 'package:opennutritracker/features/settings/domain/usecase/sync_library_usecase.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/export_import_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/server_sync_bloc.dart';
@@ -174,6 +177,9 @@ Future<void> initLocator() async {
   );
   locator.registerLazySingleton<LibrarySyncCredentials>(
     () => LibrarySyncCredentials(),
+  );
+  locator.registerLazySingleton<DiarySyncStore>(
+    () => DiarySyncStore(locator<HiveDBProvider>()),
   );
   // Wraps the shared pooled client so library-sync requests carry the
   // app's user-agent like the OFF data source's do.
@@ -222,6 +228,7 @@ Future<void> initLocator() async {
       locator(),
       locator<DailyReminderScheduler>(),
       locator<AiCredentialStorage>(),
+      locator<LibrarySyncCredentials>(),
       calorieWidgetStore: locator<CalorieWidgetStore>(),
       forgetTipRecord: () => locator<TipJarCubit>().forgetTip(),
     ),
@@ -253,9 +260,7 @@ Future<void> initLocator() async {
   // The iOS home-screen widget's App Group copy. One instance for Home,
   // the language picker, delete-all and the profile switch, so they share
   // the App Group it resolves once from the bundle id.
-  locator.registerLazySingleton<CalorieWidgetStore>(
-    HomeWidgetCalorieStore.new,
-  );
+  locator.registerLazySingleton<CalorieWidgetStore>(HomeWidgetCalorieStore.new);
 
   // Cache manager
   locator.registerLazySingleton<CacheManager>(
@@ -350,21 +355,25 @@ Future<void> initLocator() async {
     ),
   );
   locator.registerFactory<ServerSyncBloc>(
-    () => ServerSyncBloc(locator(), locator(), locator()),
+    () => ServerSyncBloc(
+      locator(),
+      locator(),
+      locator(),
+      onDataChanged: reloadAfterServerSync,
+    ),
   );
   // Lazy singleton: shared between RecipesPage's Custom Meals tab and the
   // create-from-popup flow on the same tab — both must mutate / observe the
   // same instance so the list refreshes after a new entry is created.
   locator.registerLazySingleton<CustomMealsBloc>(
-    () =>
-        CustomMealsBloc(
-          locator(),
-          locator(),
-          locator(),
-          locator(),
-          locator(),
-          locator(),
-        ),
+    () => CustomMealsBloc(
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+    ),
   );
 
   locator.registerFactory<ActivitiesBloc>(() => ActivitiesBloc(locator()));
@@ -627,7 +636,20 @@ Future<void> initLocator() async {
   locator.registerLazySingleton(() => ImportMealsCsvUsecase(locator()));
   locator.registerLazySingleton(() => ImportRecipesCsvUsecase(locator()));
   locator.registerLazySingleton(
+    () => ApplyDiaryUsecase(
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+    ),
+  );
+  locator.registerLazySingleton(
     () => SyncLibraryUsecase(
+      locator(),
+      locator(),
       locator(),
       locator(),
       locator(),

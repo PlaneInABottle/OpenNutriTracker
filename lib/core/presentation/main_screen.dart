@@ -10,6 +10,7 @@ import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/diary/diary_page.dart';
 import 'package:opennutritracker/core/presentation/widgets/home_appbar.dart';
 import 'package:opennutritracker/features/home/home_page.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/quick_server_sync_widget.dart';
 import 'package:opennutritracker/core/presentation/widgets/main_appbar.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
@@ -120,80 +121,82 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = isDark ? AppPalette.dark : AppPalette.light;
-    return Scaffold(
-      appBar: _appbarPages[_selectedPageIndex],
-      body: Column(
-        children: [
-          if (_isDemoData) const DemoModeBanner(),
-          Expanded(
-            child: IndexedStack(
-              index: _selectedPageIndex,
-              children: _bodyPages,
-            ),
-          ),
-        ],
-      ),
-      floatingActionButton: Semantics(
-        identifier: 'fab-add-item',
-        child: FloatingActionButton(
-          onPressed: () => _onFabPressed(context),
-          tooltip: S.of(context).addLabel,
-          child: const Icon(Icons.add, size: 30),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: BottomAppBar(
-        color: palette.surface,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        height: 78,
-        padding: EdgeInsets.zero,
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 8,
-        child: Row(
+    return QuickServerSyncHost(
+      child: Scaffold(
+        appBar: _appbarPages[_selectedPageIndex],
+        body: Column(
           children: [
-            _NavItem(
-              id: 'nav-home',
-              icon: Icons.home_outlined,
-              selectedIcon: Icons.home_rounded,
-              label: S.of(context).homeLabel,
-              index: 0,
-              selectedIndex: _selectedPageIndex,
-              palette: palette,
-              onTap: _setPage,
-            ),
-            _NavItem(
-              id: 'nav-diary',
-              icon: Icons.book_outlined,
-              selectedIcon: Icons.book_rounded,
-              label: S.of(context).diaryLabel,
-              index: 1,
-              selectedIndex: _selectedPageIndex,
-              palette: palette,
-              onTap: _setPage,
-            ),
-            const SizedBox(width: 64), // notch gap for the centre Add FAB
-            _NavItem(
-              id: 'nav-trends',
-              icon: Icons.insights_outlined,
-              selectedIcon: Icons.insights_rounded,
-              label: S.of(context).trendsLabel,
-              index: 2,
-              selectedIndex: _selectedPageIndex,
-              palette: palette,
-              onTap: _setPage,
-            ),
-            _NavItem(
-              id: 'nav-you',
-              icon: Icons.account_circle_outlined,
-              selectedIcon: Icons.account_circle_rounded,
-              label: S.of(context).youLabel,
-              index: 3,
-              selectedIndex: _selectedPageIndex,
-              palette: palette,
-              onTap: _setPage,
+            if (_isDemoData) const DemoModeBanner(),
+            Expanded(
+              child: IndexedStack(
+                index: _selectedPageIndex,
+                children: _bodyPages,
+              ),
             ),
           ],
+        ),
+        floatingActionButton: Semantics(
+          identifier: 'fab-add-item',
+          child: FloatingActionButton(
+            onPressed: () => _onFabPressed(context),
+            tooltip: S.of(context).addLabel,
+            child: const Icon(Icons.add, size: 30),
+          ),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        bottomNavigationBar: BottomAppBar(
+          color: palette.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          height: 78,
+          padding: EdgeInsets.zero,
+          shape: const CircularNotchedRectangle(),
+          notchMargin: 8,
+          child: Row(
+            children: [
+              _NavItem(
+                id: 'nav-home',
+                icon: Icons.home_outlined,
+                selectedIcon: Icons.home_rounded,
+                label: S.of(context).homeLabel,
+                index: 0,
+                selectedIndex: _selectedPageIndex,
+                palette: palette,
+                onTap: _setPage,
+              ),
+              _NavItem(
+                id: 'nav-diary',
+                icon: Icons.book_outlined,
+                selectedIcon: Icons.book_rounded,
+                label: S.of(context).diaryLabel,
+                index: 1,
+                selectedIndex: _selectedPageIndex,
+                palette: palette,
+                onTap: _setPage,
+              ),
+              const SizedBox(width: 64), // notch gap for the centre Add FAB
+              _NavItem(
+                id: 'nav-trends',
+                icon: Icons.insights_outlined,
+                selectedIcon: Icons.insights_rounded,
+                label: S.of(context).trendsLabel,
+                index: 2,
+                selectedIndex: _selectedPageIndex,
+                palette: palette,
+                onTap: _setPage,
+              ),
+              _NavItem(
+                id: 'nav-you',
+                icon: Icons.account_circle_outlined,
+                selectedIcon: Icons.account_circle_rounded,
+                label: S.of(context).youLabel,
+                index: 3,
+                selectedIndex: _selectedPageIndex,
+                palette: palette,
+                onTap: _setPage,
+              ),
+            ],
+          ),
         ),
       ),
     );

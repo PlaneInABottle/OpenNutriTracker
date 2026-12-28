@@ -76,8 +76,8 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
   }
 
   Future<void> _openTemplatePicker() async {
-    final templates =
-        await widget.activityDetailBloc.loadCustomActivityTemplates();
+    final templates = await widget.activityDetailBloc
+        .loadCustomActivityTemplates();
     if (!mounted) return;
 
     final picked = await showModalBottomSheet<CustomActivityTemplateEntity>(
@@ -114,9 +114,10 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
                       return ListTile(
                         leading: const Icon(Icons.bookmark_rounded),
                         title: Text(template.name),
-                        subtitle: Text('${tileValue.toInt()} $tileUnit'),
-                        onTap: () =>
-                            Navigator.of(listContext).pop(template),
+                        subtitle: Text(
+                          '${_formatTemplateValue(tileValue)} $tileUnit',
+                        ),
+                        onTap: () => Navigator.of(listContext).pop(template),
                       );
                     },
                   ),
@@ -126,16 +127,29 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
     );
 
     if (picked != null && mounted) {
-      final usesKj =
-          Provider.of<EnergyUnitProvider>(context, listen: false)
-              .usesKilojoules;
-      final displayValue =
-          usesKj ? UnitCalc.kcalToKj(picked.typicalKcal) : picked.typicalKcal;
+      final usesKj = Provider.of<EnergyUnitProvider>(
+        context,
+        listen: false,
+      ).usesKilojoules;
+      final displayValue = usesKj
+          ? UnitCalc.kcalToKj(picked.typicalKcal)
+          : picked.typicalKcal;
       setState(() {
         _nameController.text = picked.name;
-        widget.quantityTextController.text = displayValue.toInt().toString();
+        widget.quantityTextController.text = _formatTemplateValue(displayValue);
       });
     }
+  }
+
+  /// Trims insignificant decimals so whole kcal values stay "450" while a
+  /// synced fractional template (for example 612.5) is not truncated.
+  String _formatTemplateValue(double value) {
+    if (!value.isFinite || value.abs() > 1000000) return '0';
+    final rounded = double.parse(value.toStringAsFixed(2));
+    if (rounded == rounded.roundToDouble()) {
+      return rounded.toStringAsFixed(0);
+    }
+    return rounded.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
   }
 
   InputDecoration _fieldDecoration(
@@ -177,8 +191,9 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
     // at save time. For compendium activities the field stays in
     // minutes regardless of the energy unit.
     final usesKj = context.watch<EnergyUnitProvider>().usesKilojoules;
-    final customUnitSuffix =
-        usesKj ? S.of(context).kjLabel : S.of(context).kcalLabel;
+    final customUnitSuffix = usesKj
+        ? S.of(context).kjLabel
+        : S.of(context).kcalLabel;
     return BottomSheet(
       elevation: 0,
       backgroundColor: Colors.transparent,
@@ -194,7 +209,11 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
               topRight: Radius.circular(Dimens.radiusXL),
             ),
             boxShadow: [
-              BoxShadow(color: palette.shadow, blurRadius: 18, offset: const Offset(0, -6)),
+              BoxShadow(
+                color: palette.shadow,
+                blurRadius: 18,
+                offset: const Offset(0, -6),
+              ),
             ],
           ),
           // SafeArea(top: false) — keeps the sticky bottom Add button above
@@ -218,7 +237,8 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
                           children: [
                             Expanded(
                               child: Semantics(
-                                identifier: 'activity-detail-template-name-input',
+                                identifier:
+                                    'activity-detail-template-name-input',
                                 container: true,
                                 child: TextFormField(
                                   controller: _nameController,
@@ -272,10 +292,10 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
                                   context,
                                   labelText: isCustom
                                       ? (usesKj
-                                          ? S.of(context).mealEnergyLabel
-                                          : S
-                                              .of(context)
-                                              .customActivityKcalLabel)
+                                            ? S.of(context).mealEnergyLabel
+                                            : S
+                                                  .of(context)
+                                                  .customActivityKcalLabel)
                                       : S.of(context).quantityLabel,
                                   hintText: isCustom
                                       ? S.of(context).customActivityKcalHint
@@ -311,17 +331,20 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
                         // entries shouldn't accumulate template clutter.
                         Semantics(
                           identifier: 'activity-detail-save-as-template',
-                          child: CheckboxListTile(
-                            contentPadding: EdgeInsets.zero,
-                            controlAffinity: ListTileControlAffinity.leading,
-                            value: _saveAsTemplate,
-                            onChanged: (value) {
-                              setState(() {
-                                _saveAsTemplate = value ?? false;
-                              });
-                            },
-                            title: Text(
-                              S.of(context).customActivitySaveAsTemplate,
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: CheckboxListTile(
+                              contentPadding: EdgeInsets.zero,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              value: _saveAsTemplate,
+                              onChanged: (value) {
+                                setState(() {
+                                  _saveAsTemplate = value ?? false;
+                                });
+                              },
+                              title: Text(
+                                S.of(context).customActivitySaveAsTemplate,
+                              ),
                             ),
                           ),
                         ),
@@ -331,20 +354,21 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
                           identifier: 'activity-detail-add-button',
                           child: ElevatedButton.icon(
                             onPressed: _saving ? null : _onAddPressed,
-                            style: ElevatedButton.styleFrom(
-                              foregroundColor: Theme.of(context)
-                                  .colorScheme
-                                  .onPrimaryContainer,
-                              backgroundColor: Theme.of(context)
-                                  .colorScheme
-                                  .primaryContainer,
-                              shape: Dimens.shapeM,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: Dimens.spacing16,
-                              ),
-                            ).copyWith(
-                              elevation: ButtonStyleButton.allOrNull(0.0),
-                            ),
+                            style:
+                                ElevatedButton.styleFrom(
+                                  foregroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimaryContainer,
+                                  backgroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.primaryContainer,
+                                  shape: Dimens.shapeM,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: Dimens.spacing16,
+                                  ),
+                                ).copyWith(
+                                  elevation: ButtonStyleButton.allOrNull(0.0),
+                                ),
                             icon: const Icon(Icons.add_rounded),
                             label: Text(S.of(context).addLabel),
                           ),

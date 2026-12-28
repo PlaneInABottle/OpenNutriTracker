@@ -23,6 +23,7 @@ String _manifestJson({
   List<Map<String, Object>> photos = const [],
   List<Map<String, Object>> favourites = const [],
   List<Map<String, Object>> activityTemplates = const [],
+  Map<String, Object>? diary,
 }) => jsonEncode({
   'schema': 1,
   'library_version': version,
@@ -39,6 +40,7 @@ String _manifestJson({
       'sha256': recipesSha,
       'bytes': recipesBytes,
     },
+    'diary': ?diary,
   },
   if (photos.isNotEmpty) 'photos': photos,
   if (favourites.isNotEmpty) 'favourites': favourites,
@@ -223,6 +225,7 @@ void main() {
           ],
           activityTemplates: [
             {'name': 'Koşu', 'typical_kcal': 300, 'notes': 'sabah'},
+            {'name': 'Yürüyüş', 'typical_kcal': 612.5},
           ],
         ),
       ).fetchManifest(endpoint: _endpoint, token: _token);
@@ -230,9 +233,100 @@ void main() {
       expect(manifest.favourites, hasLength(2));
       expect(manifest.favourites.first.kind, 'meal');
       expect(manifest.favourites.last.name, 'Pirinç Pilavı');
-      expect(manifest.activityTemplates.single.name, 'Koşu');
-      expect(manifest.activityTemplates.single.typicalKcal, 300);
-      expect(manifest.activityTemplates.single.notes, 'sabah');
+      expect(manifest.activityTemplates, hasLength(2));
+      expect(manifest.activityTemplates.first.name, 'Koşu');
+      expect(manifest.activityTemplates.first.typicalKcal, 300);
+      expect(manifest.activityTemplates.first.notes, 'sabah');
+      expect(manifest.activityTemplates.last.name, 'Yürüyüş');
+      expect(manifest.activityTemplates.last.typicalKcal, 612.5);
+      expect(manifest.activityTemplates.last.notes, '');
+    });
+
+    test('rejects a negative typical_kcal manifest as badPayload', () async {
+      await expectLater(
+        _clientServingManifest(
+          _manifestJson(
+            mealsSha: 'a' * 64,
+            mealsBytes: 10,
+            recipesSha: 'b' * 64,
+            recipesBytes: 20,
+            activityTemplates: [
+              {'name': 'Negatif', 'typical_kcal': -300},
+            ],
+          ),
+        ).fetchManifest(endpoint: _endpoint, token: _token),
+        throwsA(
+          isA<LibrarySyncFailure>().having(
+            (f) => f.type,
+            'type',
+            LibrarySyncFailureType.badPayload,
+          ),
+        ),
+      );
+    });
+
+    test(
+      'rejects an out-of-range typical_kcal manifest as badPayload',
+      () async {
+        for (final kcal in [10000.1, 1e308]) {
+          await expectLater(
+            _clientServingManifest(
+              _manifestJson(
+                mealsSha: 'a' * 64,
+                mealsBytes: 10,
+                recipesSha: 'b' * 64,
+                recipesBytes: 20,
+                activityTemplates: [
+                  {'name': 'Dev', 'typical_kcal': kcal},
+                ],
+              ),
+            ).fetchManifest(endpoint: _endpoint, token: _token),
+            throwsA(
+              isA<LibrarySyncFailure>().having(
+                (f) => f.type,
+                'type',
+                LibrarySyncFailureType.badPayload,
+              ),
+            ),
+            reason: '$kcal',
+          );
+        }
+      },
+    );
+
+    test('accepts and exposes an optional files.diary ref', () async {
+      final diaryBytes = utf8.encode('{"entries":[]}');
+      final manifest = await _clientServingManifest(
+        _manifestJson(
+          mealsSha: 'a' * 64,
+          mealsBytes: 10,
+          recipesSha: 'b' * 64,
+          recipesBytes: 20,
+          diary: {
+            'url': '/v1/library/diary.json',
+            'sha256': _sha(diaryBytes),
+            'bytes': diaryBytes.length,
+          },
+        ),
+      ).fetchManifest(endpoint: _endpoint, token: _token);
+
+      expect(manifest.diaryFile, isNotNull);
+      expect(manifest.diaryFile!.url, '/v1/library/diary.json');
+      expect(manifest.diaryFile!.sha256, _sha(diaryBytes));
+      expect(manifest.diaryFile!.bytes, diaryBytes.length);
+    });
+
+    test('diaryFile is null when absent from an old manifest', () async {
+      final manifest = await _clientServingManifest(
+        _manifestJson(
+          mealsSha: 'a' * 64,
+          mealsBytes: 10,
+          recipesSha: 'b' * 64,
+          recipesBytes: 20,
+        ),
+      ).fetchManifest(endpoint: _endpoint, token: _token);
+
+      expect(manifest.diaryFile, isNull);
     });
 
     test('401 is unauthorized, with host and status but no token', () async {
@@ -556,6 +650,216 @@ void main() {
     });
   });
 
+  group('fetchJsonFile', () {
+    const body = '{"entries":[{"id":"1"}]}';
+
+    LibrarySyncFileRef refFor(String content, {String? sha, int? bytes}) {
+      final encoded = utf8.encode(content);
+      return LibrarySyncFileRef(
+        url: '/v1/library/diary.json',
+        sha256: sha ?? _sha(encoded),
+        bytes: bytes ?? encoded.length,
+      );
+    }
+
+    test('sends Accept json and returns verified body', () async {
+      final ref = refFor(body);
+      Uri? seenUrl;
+      String? seenAuth;
+      String? seenAccept;
+      final client = LibrarySyncClient(
+        client: MockClient((request) async {
+          seenUrl = request.url;
+          seenAuth = request.headers['Authorization'];
+          seenAccept = request.headers['Accept'];
+          return http.Response.bytes(
+            utf8.encode(body),
+            200,
+            headers: {'etag': '"${ref.sha256}"'},
+          );
+        }),
+      );
+      final result = await client.fetchJsonFile(
+        endpoint: _endpoint,
+        token: _token,
+        file: ref,
+      );
+      expect(result, body);
+      expect(seenUrl.toString(), '$_endpoint/v1/library/diary.json');
+      expect(seenAuth, 'Bearer $_token');
+      expect(seenAccept, 'application/json');
+    });
+
+    test('a sha256 mismatch is checksumMismatch', () async {
+      final client = LibrarySyncClient(
+        client: MockClient((_) async => http.Response(body, 200)),
+      );
+      final failure = await _failureOf(
+        client.fetchJsonFile(
+          endpoint: _endpoint,
+          token: _token,
+          file: refFor(body, sha: '0' * 64),
+        ),
+      );
+      expect(failure.type, LibrarySyncFailureType.checksumMismatch);
+      expect(failure.host, _host);
+    });
+
+    test('a byte-count mismatch is checksumMismatch', () async {
+      final client = LibrarySyncClient(
+        client: MockClient((_) async => http.Response(body, 200)),
+      );
+      final failure = await _failureOf(
+        client.fetchJsonFile(
+          endpoint: _endpoint,
+          token: _token,
+          file: refFor(body, bytes: utf8.encode(body).length + 1),
+        ),
+      );
+      expect(failure.type, LibrarySyncFailureType.checksumMismatch);
+    });
+
+    test('an ETag that disagrees is checksumMismatch', () async {
+      final client = LibrarySyncClient(
+        client: MockClient(
+          (_) async =>
+              http.Response(body, 200, headers: {'etag': '"${'0' * 64}"'}),
+        ),
+      );
+      final failure = await _failureOf(
+        client.fetchJsonFile(
+          endpoint: _endpoint,
+          token: _token,
+          file: refFor(body),
+        ),
+      );
+      expect(failure.type, LibrarySyncFailureType.checksumMismatch);
+    });
+
+    test(
+      'an absolute URL to another host is badPayload, unrequested',
+      () async {
+        var requests = 0;
+        final client = LibrarySyncClient(
+          client: MockClient((_) async {
+            requests++;
+            return http.Response(body, 200);
+          }),
+        );
+        final failure = await _failureOf(
+          client.fetchJsonFile(
+            endpoint: _endpoint,
+            token: _token,
+            file: LibrarySyncFileRef(
+              url: 'https://evil.example.test/v1/library/diary.json',
+              sha256: _sha(utf8.encode(body)),
+              bytes: utf8.encode(body).length,
+            ),
+          ),
+        );
+        expect(failure.type, LibrarySyncFailureType.badPayload);
+        expect(requests, 0);
+      },
+    );
+
+    test('401, 404 and 500 map to their failure types', () async {
+      for (final entry in {
+        401: LibrarySyncFailureType.unauthorized,
+        404: LibrarySyncFailureType.notFound,
+        500: LibrarySyncFailureType.serverError,
+      }.entries) {
+        final client = LibrarySyncClient(
+          client: MockClient((_) async => http.Response('', entry.key)),
+        );
+        final failure = await _failureOf(
+          client.fetchJsonFile(
+            endpoint: _endpoint,
+            token: _token,
+            file: refFor(body),
+          ),
+        );
+        expect(failure.type, entry.value);
+      }
+    });
+
+    test('a diary over the diary size limit is badPayload', () async {
+      final big = 'a' * (librarySyncMaxDiaryBytes + 1);
+      final client = LibrarySyncClient(
+        client: MockClient((_) async => http.Response(big, 200)),
+      );
+      final failure = await _failureOf(
+        client.fetchJsonFile(
+          endpoint: _endpoint,
+          token: _token,
+          file: LibrarySyncFileRef(
+            url: '/v1/library/diary.json',
+            sha256: '0' * 64,
+            bytes: big.length,
+          ),
+        ),
+      );
+      expect(failure.type, LibrarySyncFailureType.badPayload);
+    });
+
+    test(
+      'a valid diary larger than the manifest/CSV limit is accepted',
+      () async {
+        final prefix =
+            '{"entries":[{"id":"big","unit":"g","amount":1,"type":"snack",'
+            '"meal":{"name":"X","source":"custom","nutriments":{}},'
+            '"dateTime":"2026-05-13T12:30:00","pad":"';
+        const suffix = '"}]}';
+        final fillerBytes =
+            librarySyncMaxBodyBytes +
+            1 -
+            utf8.encode(prefix).length -
+            utf8.encode(suffix).length;
+        final bigBody = '$prefix${'a' * fillerBytes}$suffix';
+        final encoded = utf8.encode(bigBody);
+        expect(encoded.length, greaterThan(librarySyncMaxBodyBytes));
+        final ref = LibrarySyncFileRef(
+          url: '/v1/library/diary.json',
+          sha256: _sha(encoded),
+          bytes: encoded.length,
+        );
+        final client = LibrarySyncClient(
+          client: MockClient(
+            (_) async => http.Response.bytes(
+              encoded,
+              200,
+              headers: {'etag': '"${ref.sha256}"'},
+            ),
+          ),
+        );
+        final result = await client.fetchJsonFile(
+          endpoint: _endpoint,
+          token: _token,
+          file: ref,
+        );
+        expect(result, bigBody);
+      },
+    );
+
+    test('bytes that are not UTF-8 are badPayload', () async {
+      final bytes = <int>[0xff, 0xfe, 0x00, 0x80];
+      final client = LibrarySyncClient(
+        client: MockClient((_) async => http.Response.bytes(bytes, 200)),
+      );
+      final failure = await _failureOf(
+        client.fetchJsonFile(
+          endpoint: _endpoint,
+          token: _token,
+          file: LibrarySyncFileRef(
+            url: '/v1/library/diary.json',
+            sha256: _sha(bytes),
+            bytes: bytes.length,
+          ),
+        ),
+      );
+      expect(failure.type, LibrarySyncFailureType.badPayload);
+    });
+  });
+
   group('fetchPhoto', () {
     final photoBytes = utf8.encode('fake-webp-photo-bytes');
 
@@ -706,11 +1010,12 @@ void main() {
           return http.Response('{}', 200);
         }),
       );
+      expect(librarySyncMaxBackupBytes, 10 * 1024 * 1024);
       final big = 'a' * (librarySyncMaxBackupBytes + 1);
       final failure = await _failureOf(
         client.postBackup(endpoint: _endpoint, token: _token, body: big),
       );
-      expect(failure.type, LibrarySyncFailureType.badPayload);
+      expect(failure.type, LibrarySyncFailureType.payloadTooLarge);
       expect(requests, 0);
     });
   });

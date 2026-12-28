@@ -33,6 +33,7 @@ class FakeHiveDBProvider extends HiveDBProvider {
   final Box<WaterIntakeDBO>? _waterIntakeBox;
   final Box<FastingSessionDBO>? _fastingBox;
   final Box<FavouriteMealDBO>? _favouriteMealBox;
+  final Box<String>? _diarySyncBox;
   final Box<ProfileDBO>? _profileBox;
 
   /// The profile the injected boxes belong to.
@@ -60,22 +61,24 @@ class FakeHiveDBProvider extends HiveDBProvider {
     Box<WaterIntakeDBO>? waterIntakeBox,
     Box<FastingSessionDBO>? fastingBox,
     Box<FavouriteMealDBO>? favouriteMealBox,
+    Box<String>? diarySyncBox,
     Box<ProfileDBO>? profileBox,
-  })  : _configBox = configBox,
-        _appConfigBox = appConfigBox ?? configBox,
-        _intakeBox = intakeBox,
-        _userActivityBox = userActivityBox,
-        _userBox = userBox,
-        _trackedDayBox = trackedDayBox,
-        _customMealBox = customMealBox,
-        _cachedOffMealBox = cachedOffMealBox,
-        _recipeBox = recipeBox,
-        _customActivityTemplateBox = customActivityTemplateBox,
-        _weightLogBox = weightLogBox,
-        _waterIntakeBox = waterIntakeBox,
-        _fastingBox = fastingBox,
-        _favouriteMealBox = favouriteMealBox,
-        _profileBox = profileBox;
+  }) : _configBox = configBox,
+       _appConfigBox = appConfigBox ?? configBox,
+       _intakeBox = intakeBox,
+       _userActivityBox = userActivityBox,
+       _userBox = userBox,
+       _trackedDayBox = trackedDayBox,
+       _customMealBox = customMealBox,
+       _cachedOffMealBox = cachedOffMealBox,
+       _recipeBox = recipeBox,
+       _customActivityTemplateBox = customActivityTemplateBox,
+       _weightLogBox = weightLogBox,
+       _waterIntakeBox = waterIntakeBox,
+       _fastingBox = fastingBox,
+       _favouriteMealBox = favouriteMealBox,
+       _diarySyncBox = diarySyncBox,
+       _profileBox = profileBox;
 
   T _require<T>(T? box) {
     if (box == null) {
@@ -113,6 +116,8 @@ class FakeHiveDBProvider extends HiveDBProvider {
   Box<FastingSessionDBO> get fastingBox => _require(_fastingBox);
   @override
   Box<FavouriteMealDBO> get favouriteMealBox => _require(_favouriteMealBox);
+  @override
+  Box<String> get diarySyncBox => _require(_diarySyncBox);
   @override
   Box<ProfileDBO> get profileBox => _require(_profileBox);
 }

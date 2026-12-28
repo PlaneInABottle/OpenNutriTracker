@@ -17,6 +17,13 @@ const librarySyncTimeout = Duration(seconds: 10);
 /// The largest manifest/CSV response body the sync will accept, in bytes.
 const librarySyncMaxBodyBytes = 5 * 1024 * 1024;
 
+/// The largest diary response body the sync will accept, in bytes.
+///
+/// The diary grows with every logged meal and has no small server-side cap,
+/// so it gets its own much larger budget instead of sharing the manifest/CSV
+/// limit (which made older, valid diaries fail permanently).
+const librarySyncMaxDiaryBytes = 25 * 1024 * 1024;
+
 /// The largest photo the sync will accept, in bytes. A synced photo is a
 /// compressed WebP thumbnail, so ten megabytes is already far above any
 /// legitimate file; anything bigger is treated as a failed integrity
@@ -30,7 +37,7 @@ const librarySyncBackupTimeout = Duration(seconds: 20);
 
 /// The largest backup body this client will send, in bytes. Checked
 /// before anything is posted; the server enforces its own limit too.
-const librarySyncMaxBackupBytes = 15 * 1024 * 1024;
+const librarySyncMaxBackupBytes = 10 * 1024 * 1024;
 
 /// Why a library sync could not complete.
 ///
@@ -44,7 +51,9 @@ enum LibrarySyncFailureType {
   notFound,
   serverError,
   badPayload,
+  payloadTooLarge,
   checksumMismatch,
+  storageError,
 }
 
 class LibrarySyncFailure implements Exception {
@@ -165,7 +174,7 @@ class LibrarySyncFavouriteRef {
 /// so a later sync with the same name updates it in place.
 class LibrarySyncActivityTemplateRef {
   final String name;
-  final int typicalKcal;
+  final double typicalKcal;
   final String notes;
 
   const LibrarySyncActivityTemplateRef({
@@ -180,11 +189,18 @@ class LibrarySyncActivityTemplateRef {
     final kcal = json['typical_kcal'];
     final notes = json['notes'];
     if (name is! String || name.isEmpty) return null;
-    if (kcal is! num || kcal.toDouble() != kcal.roundToDouble()) return null;
+    // The server accepts finite non-negative numbers up to 10000 kcal and
+    // the stored template keeps a double (activity kcal can be fractional),
+    // so mirror that bound rather than accepting huge doubles.
+    if (kcal is! num) return null;
+    final kcalValue = kcal.toDouble();
+    if (!kcalValue.isFinite || kcalValue < 0 || kcalValue > 10000) {
+      return null;
+    }
     if (notes != null && notes is! String) return null;
     return LibrarySyncActivityTemplateRef(
       name: name,
-      typicalKcal: kcal.toInt(),
+      typicalKcal: kcalValue,
       notes: (notes as String?) ?? '',
     );
   }
@@ -219,6 +235,7 @@ class LibrarySyncManifest {
 
   LibrarySyncFileRef? get mealsFile => files['meals'];
   LibrarySyncFileRef? get recipesFile => files['recipes'];
+  LibrarySyncFileRef? get diaryFile => files['diary'];
 
   /// The manifest in [body], or null when the body is not one.
   static LibrarySyncManifest? tryParse(String body) {
@@ -354,12 +371,41 @@ class LibrarySyncClient {
     required String endpoint,
     required String token,
     required LibrarySyncFileRef file,
+  }) => _fetchTextFile(
+    endpoint: endpoint,
+    token: token,
+    file: file,
+    accept: 'text/csv',
+  );
+
+  /// Fetches a JSON document [file] and returns its decoded text.
+  ///
+  /// Same URL resolution and integrity contract as [fetchCsv]; only the
+  /// advertised `Accept` media type differs.
+  Future<String> fetchJsonFile({
+    required String endpoint,
+    required String token,
+    required LibrarySyncFileRef file,
+  }) => _fetchTextFile(
+    endpoint: endpoint,
+    token: token,
+    file: file,
+    accept: 'application/json',
+    maxBytes: librarySyncMaxDiaryBytes,
+  );
+
+  Future<String> _fetchTextFile({
+    required String endpoint,
+    required String token,
+    required LibrarySyncFileRef file,
+    required String accept,
+    int maxBytes = librarySyncMaxBodyBytes,
   }) async {
     final base = _baseOrThrow(endpoint, token);
     final host = LibrarySyncCredentials.hostOf(endpoint);
     final uri = _resolve(base, file.url, host);
-    final response = await _get(uri, token, host, accept: 'text/csv');
-    if (response.bodyBytes.length > librarySyncMaxBodyBytes) {
+    final response = await _get(uri, token, host, accept: accept);
+    if (response.bodyBytes.length > maxBytes) {
       throw _tooLarge(host, response.statusCode);
     }
     final bytes = response.bodyBytes;
@@ -433,7 +479,10 @@ class LibrarySyncClient {
     final host = LibrarySyncCredentials.hostOf(endpoint);
     if (utf8.encode(body).length > librarySyncMaxBackupBytes) {
       _log.warning('Library backup for $host exceeded the size limit');
-      throw LibrarySyncFailure(LibrarySyncFailureType.badPayload, host: host);
+      throw LibrarySyncFailure(
+        LibrarySyncFailureType.payloadTooLarge,
+        host: host,
+      );
     }
     final uri = _join(base, '/v1/backup');
     final response = await _get(

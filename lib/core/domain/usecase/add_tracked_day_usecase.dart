@@ -1,4 +1,5 @@
 import 'package:opennutritracker/core/data/repository/tracked_day_repository.dart';
+import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
 
 class AddTrackedDayUsecase {
   final TrackedDayRepository _trackedDayRepository;
@@ -19,6 +20,10 @@ class AddTrackedDayUsecase {
 
   Future<bool> hasTrackedDay(DateTime day) async {
     return await _trackedDayRepository.hasTrackedDay(day);
+  }
+
+  Future<TrackedDayEntity?> getTrackedDay(DateTime day) async {
+    return await _trackedDayRepository.getTrackedDay(day);
   }
 
   Future<void> addNewTrackedDay(

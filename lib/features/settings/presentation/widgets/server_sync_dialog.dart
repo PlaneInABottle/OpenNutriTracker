@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:opennutritracker/core/utils/library_sync_client.dart';
 import 'package:opennutritracker/core/utils/library_sync_defaults.dart';
 import 'package:opennutritracker/core/utils/library_sync_credentials.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/server_sync_bloc.dart';
+import 'package:opennutritracker/features/settings/presentation/widgets/server_sync_failure_text.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 /// Configures server sync and runs it on demand.
@@ -100,18 +100,18 @@ class _ServerSyncDialogState extends State<ServerSyncDialog> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    return AlertDialog(
-      title: Text(
-        s.serverSyncTitle,
-        overflow: TextOverflow.ellipsis,
-        maxLines: 2,
-      ),
-      content: BlocBuilder<ServerSyncBloc, ServerSyncState>(
-        bloc: _bloc,
-        builder: (context, state) {
-          final info = _infoOf(state);
-          if (info != null) _seedEndpoint(info);
-          return SingleChildScrollView(
+    return BlocBuilder<ServerSyncBloc, ServerSyncState>(
+      bloc: _bloc,
+      builder: (context, state) {
+        final info = _infoOf(state);
+        if (info != null) _seedEndpoint(info);
+        return AlertDialog(
+          title: Text(
+            s.serverSyncTitle,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+          ),
+          content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
@@ -185,29 +185,31 @@ class _ServerSyncDialogState extends State<ServerSyncDialog> {
                 ),
               ],
             ),
-          );
-        },
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(s.dialogCancelLabel),
-        ),
-        Semantics(
-          identifier: 'server-sync-save',
-          child: TextButton(
-            onPressed: () => _save(s),
-            child: Text(s.serverSyncSaveAction),
           ),
-        ),
-        Semantics(
-          identifier: 'server-sync-now',
-          child: FilledButton(
-            onPressed: () => _updateNow(s),
-            child: Text(s.serverSyncUpdateNowAction),
-          ),
-        ),
-      ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(s.dialogCancelLabel),
+            ),
+            Semantics(
+              identifier: 'server-sync-save',
+              child: TextButton(
+                onPressed: state is ServerSyncLoading ? null : () => _save(s),
+                child: Text(s.serverSyncSaveAction),
+              ),
+            ),
+            Semantics(
+              identifier: 'server-sync-now',
+              child: FilledButton(
+                onPressed: state is ServerSyncLoading
+                    ? null
+                    : () => _updateNow(s),
+                child: Text(s.serverSyncUpdateNowAction),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -271,6 +273,19 @@ class _ServerSyncDialogState extends State<ServerSyncDialog> {
                 ),
         ),
       );
+      if (result.diaryApplied > 0 || result.diarySkipped > 0) {
+        rows.add(const SizedBox(height: 4));
+        rows.add(
+          _iconLine(
+            context,
+            Icons.event_note,
+            s.serverSyncDiaryResultLabel(
+              result.diaryApplied,
+              result.diarySkipped,
+            ),
+          ),
+        );
+      }
     } else if (state is ServerSyncBackupSuccess) {
       rows.add(const SizedBox(height: 12));
       rows.add(
@@ -286,7 +301,12 @@ class _ServerSyncDialogState extends State<ServerSyncDialog> {
         _iconLine(
           context,
           Icons.error,
-          _failureText(s, state),
+          serverSyncFailureText(
+            s,
+            type: state.type,
+            host: state.host,
+            statusCode: state.statusCode,
+          ),
           color: theme.colorScheme.error,
         ),
       );
@@ -315,30 +335,5 @@ class _ServerSyncDialogState extends State<ServerSyncDialog> {
   String _formatDate(BuildContext context, DateTime date) {
     final localeTag = Localizations.localeOf(context).toLanguageTag();
     return DateFormat.yMMMd(localeTag).add_Hm().format(date);
-  }
-
-  /// The dialog's words for a failure. Host and status only — the same
-  /// rule [LibrarySyncFailure] itself follows.
-  String _failureText(S s, ServerSyncFailureState state) {
-    final host = state.host ?? 'server';
-    return switch (state.type) {
-      LibrarySyncFailureType.notConfigured =>
-        s.serverSyncFailureNotConfiguredLabel,
-      LibrarySyncFailureType.unreachable => s.serverSyncFailureUnreachableLabel(
-        host,
-      ),
-      LibrarySyncFailureType.unauthorized =>
-        s.serverSyncFailureUnauthorizedLabel(host),
-      LibrarySyncFailureType.notFound => s.serverSyncFailureNotFoundLabel(host),
-      LibrarySyncFailureType.serverError => s.serverSyncFailureServerErrorLabel(
-        host,
-        state.statusCode?.toString() ?? '-',
-      ),
-      LibrarySyncFailureType.badPayload => s.serverSyncFailureBadPayloadLabel(
-        host,
-      ),
-      LibrarySyncFailureType.checksumMismatch =>
-        s.serverSyncFailureChecksumMismatchLabel(host),
-    };
   }
 }

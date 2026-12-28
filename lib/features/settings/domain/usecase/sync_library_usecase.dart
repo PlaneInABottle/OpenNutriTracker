@@ -14,13 +14,17 @@ import 'package:opennutritracker/core/utils/csv_meal_importer.dart';
 import 'package:opennutritracker/core/utils/csv_row_parser.dart';
 import 'package:opennutritracker/core/utils/csv_recipe_importer.dart';
 import 'package:opennutritracker/core/utils/id_generator.dart';
+import 'package:opennutritracker/core/utils/library_diary_parser.dart';
 import 'package:opennutritracker/core/utils/library_sync_client.dart';
 import 'package:opennutritracker/core/utils/library_sync_credentials.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
+import 'package:opennutritracker/features/settings/domain/diary_sync_store.dart';
 import 'package:opennutritracker/features/settings/domain/library_sync_result.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/apply_diary_usecase.dart';
+import 'package:synchronized/synchronized.dart';
 
 /// Writes verified photo bytes to [relativePath] under [kind]'s images
 /// directory. Injectable so tests can record writes in memory instead of
@@ -53,9 +57,9 @@ enum _PhotoOutcome { applied, skipped, integritySkipped }
 ///    sync before a single row is written; ordinary row errors are
 ///    counted as skipped and the valid rows still land.
 /// 4. Write meals, then recipes, then photos, activity templates and
-///    favourites, and only then the new library version and sync time.
-///    The version is written last: a
-///    sync interrupted mid-write leaves the old version stored, so the
+///    favourites, then any optional server diary entries, and only then
+///    the new library version and sync time. The version is written last:
+///    a sync interrupted mid-write leaves the old version stored, so the
 ///    next attempt re-runs the whole (idempotent) merge instead of
 ///    believing it is current.
 ///
@@ -75,6 +79,11 @@ enum _PhotoOutcome { applied, skipped, integritySkipped }
 class SyncLibraryUsecase {
   static final _log = Logger('SyncLibraryUsecase');
 
+  /// Serializes [run] across every caller that shares this instance, so
+  /// two concurrent syncs cannot race the version/diary markers or write
+  /// the same rows twice.
+  final _lock = Lock();
+
   final LibrarySyncClient _client;
   final LibrarySyncCredentials _credentials;
   final CustomMealDataSource _customMealDataSource;
@@ -82,6 +91,8 @@ class SyncLibraryUsecase {
   final SaveRecipeUseCase _saveRecipeUseCase;
   final CustomActivityTemplateRepository _templateRepository;
   final FavouriteMealRepository _favouriteRepository;
+  final ApplyDiaryUsecase _applyDiaryUsecase;
+  final DiarySyncStore _diaryState;
   final LibraryPhotoWriter _photoWriter;
 
   SyncLibraryUsecase(
@@ -91,7 +102,9 @@ class SyncLibraryUsecase {
     this._recipeRepository,
     this._saveRecipeUseCase,
     this._templateRepository,
-    this._favouriteRepository, {
+    this._favouriteRepository,
+    this._applyDiaryUsecase,
+    this._diaryState, {
     LibraryPhotoWriter? photoWriter,
   }) : _photoWriter = photoWriter ?? _writePhotoBytes;
 
@@ -153,7 +166,26 @@ class SyncLibraryUsecase {
   /// On a throw from the manifest/CSV phase nothing has been written; on
   /// a throw from the photo phase the CSV writes stand but the stored
   /// library version has not advanced, so a retry is a no-op merge.
-  Future<LibrarySyncResult> run() async {
+  ///
+  /// Concurrent calls are serialized on this instance: a call arriving
+  /// while a sync is in flight waits for it to finish, then observes the
+  /// stored version/diary marker and short-circuits as up to date.
+  Future<LibrarySyncResult> run() => _lock.synchronized(_run);
+
+  Future<LibrarySyncResult> _run() async {
+    try {
+      return await _runInner();
+    } on LibrarySyncStorageException {
+      throw const LibrarySyncFailure(LibrarySyncFailureType.storageError);
+    }
+  }
+
+  Future<LibrarySyncResult> _runInner() async {
+    // Captured inside the serialized body, before any await, so a profile
+    // switch that lands while the manifest/CSVs are downloading makes the
+    // guarded writes stale, and a queued call captures its own current
+    // stamp instead of the one from when it was waiting.
+    final startedOn = ProfileStamp.now();
     final endpoint = await _credentials.readEndpoint();
     final token = await _credentials.readToken();
     final host = LibrarySyncCredentials.hostOf(endpoint);
@@ -170,7 +202,19 @@ class SyncLibraryUsecase {
     );
 
     final storedVersion = await _credentials.readVersion();
-    if (storedVersion != null && storedVersion == manifest.libraryVersion) {
+    // The diary marker is per profile and lives in the active profile's
+    // encrypted box; read it under the tracked-day lock so a profile
+    // switch cannot hand us a half-open box or another profile's marker.
+    // A switch that already happened makes startedOn stale and leaves
+    // the marker unstored, so the next sync retries.
+    final diaryMarker = await withTrackedDayLockOnProfile<({String? version})>(
+      () async => (version: _diaryState.readVersion()),
+      startedOn: startedOn,
+    );
+    final storedDiaryVersion = diaryMarker?.version;
+    if (storedVersion != null &&
+        storedVersion == manifest.libraryVersion &&
+        storedDiaryVersion == manifest.libraryVersion) {
       return LibrarySyncResult(
         createdMeals: 0,
         updatedMeals: 0,
@@ -195,11 +239,25 @@ class SyncLibraryUsecase {
       token: token,
       file: manifest.recipesFile!,
     );
+    final diaryFile = manifest.diaryFile;
+    final diaryJson = diaryFile == null
+        ? null
+        : await _client.fetchJsonFile(
+            endpoint: endpoint,
+            token: token,
+            file: diaryFile,
+          );
 
     final mealParse = CsvMealImporter.parse(mealsCsv);
     final recipeParse = CsvRecipeImporter.parse(recipesCsv);
     if (_isUnusableFile(mealParse.errors) ||
         _isUnusableFile(recipeParse.errors)) {
+      throw LibrarySyncFailure(LibrarySyncFailureType.badPayload, host: host);
+    }
+    final diaryParse = diaryJson == null
+        ? null
+        : LibraryDiaryParser.parse(diaryJson);
+    if (diaryJson != null && diaryParse == null) {
       throw LibrarySyncFailure(LibrarySyncFailureType.badPayload, host: host);
     }
 
@@ -322,6 +380,7 @@ class SyncLibraryUsecase {
     var templatesApplied = 0;
     var favouritesApplied = 0;
     var favouritesSkipped = 0;
+    var profileStale = false;
     try {
       for (final template in manifest.activityTemplates) {
         await _templateRepository.addTemplate(
@@ -338,7 +397,7 @@ class SyncLibraryUsecase {
       // starred yet. A favourite the server does not list is never
       // removed here, and an already-starred record is left exactly
       // as it is — this sync never toggles a star off.
-      favouritesSkipped = await withTrackedDayLock(() async {
+      final skipped = await withTrackedDayLockOnProfile(() async {
         var skipped = 0;
         for (final favourite in manifest.favourites) {
           final MealEntity? mealEntity;
@@ -360,7 +419,12 @@ class SyncLibraryUsecase {
           favouritesApplied++;
         }
         return skipped;
-      });
+      }, startedOn: startedOn);
+      if (skipped == null) {
+        profileStale = true;
+      } else {
+        favouritesSkipped = skipped;
+      }
     } catch (_) {
       // Deliberately unbound, as in _applyPhoto: the caller only gets
       // the host and the failure type. The version below stays
@@ -369,15 +433,54 @@ class SyncLibraryUsecase {
       _log.severe('Applying activity templates or favourites failed');
       throw LibrarySyncFailure(LibrarySyncFailureType.serverError, host: host);
     }
+
+    var diaryApplied = 0;
+    var diarySkipped = diaryParse?.skipped ?? 0;
+    if (diaryParse != null) {
+      try {
+        final applied = await _applyDiaryUsecase.run(
+          diaryParse.entries,
+          startedOn: startedOn,
+        );
+        if (applied == null) {
+          // A profile switch overtook the fetch/apply gap: nothing was
+          // written, and not storing the version makes the next sync
+          // retry the diary phase. Report no diary entries counted.
+          profileStale = true;
+          diarySkipped = 0;
+        } else {
+          diaryApplied = applied.applied;
+          diarySkipped += applied.skipped;
+        }
+      } catch (_) {
+        // Deliberately unbound and without entry content: the caller gets
+        // only the host and the failure type. Earlier writes stand and the
+        // stored version does not advance, so a retry skips entries that
+        // already landed and applies the rest.
+        _log.severe('Applying synced diary entries failed');
+        throw LibrarySyncFailure(
+          LibrarySyncFailureType.serverError,
+          host: host,
+        );
+      }
+    }
     // A photo that failed its integrity check is skipped for now but
     // must not be forgotten: storing the version would make the next
     // sync read upToDate and never retry it. The CSV writes above
     // stand; the next sync re-runs the idempotent merge and tries the
     // photo again. (A permanent skip — no record, unusable path —
     // does not block the version: retrying cannot change it.)
-    if (photoIntegritySkips == 0) {
-      await _credentials.writeVersion(manifest.libraryVersion);
-      await _credentials.writeSyncedAt(DateTime.now());
+    if (photoIntegritySkips == 0 && !profileStale) {
+      // Write both markers under the tracked-day lock and only while
+      // startedOn is still the active profile: a profile switch between
+      // the diary apply and this write must not stamp the new profile
+      // with a diary version it never received.
+      await withTrackedDayLockOnProfile<bool>(() async {
+        await _credentials.writeVersion(manifest.libraryVersion);
+        await _diaryState.writeVersion(manifest.libraryVersion);
+        await _credentials.writeSyncedAt(DateTime.now());
+        return true;
+      }, startedOn: startedOn);
     }
 
     return LibrarySyncResult(
@@ -392,6 +495,8 @@ class SyncLibraryUsecase {
       templatesApplied: templatesApplied,
       favouritesApplied: favouritesApplied,
       favouritesSkipped: favouritesSkipped,
+      diaryApplied: diaryApplied,
+      diarySkipped: diarySkipped,
       libraryVersion: manifest.libraryVersion,
     );
   }

@@ -21,6 +21,7 @@ import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
 import 'package:opennutritracker/core/utils/daily_reminder_scheduler.dart';
 import 'package:opennutritracker/core/utils/notification_service.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
+import 'package:opennutritracker/core/utils/library_sync_credentials.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/core/utils/tracked_day_reconciler.dart';
 import 'package:opennutritracker/core/utils/widget/calorie_widget_labels.dart';
@@ -149,6 +150,7 @@ class _TestHiveDBProvider extends HiveDBProvider {
   final Box<WaterIntakeDBO> water;
   final Box<FastingSessionDBO> fasting;
   final Box<FavouriteMealDBO> favourites;
+  final Box<String> diarySync;
   final Box<ConfigDBO> sharedAppConfig;
 
   _TestHiveDBProvider({
@@ -161,6 +163,7 @@ class _TestHiveDBProvider extends HiveDBProvider {
     required this.water,
     required this.fasting,
     required this.favourites,
+    required this.diarySync,
     required this.sharedAppConfig,
   });
 
@@ -183,6 +186,8 @@ class _TestHiveDBProvider extends HiveDBProvider {
   @override
   Box<FavouriteMealDBO> get favouriteMealBox => favourites;
   @override
+  Box<String> get diarySyncBox => diarySync;
+  @override
   Box<ConfigDBO> get appConfigBox => sharedAppConfig;
 }
 
@@ -192,6 +197,7 @@ void main() {
   late _TestHiveDBProvider provider;
   late _MemoryStorage backing;
   late AiCredentialStorage credentials;
+  late LibrarySyncCredentials syncCredentials;
   late DeleteAllUserDataUsecase sut;
   late Box<ConfigDBO> configBox;
   late Box<ConfigDBO> appConfigBox;
@@ -218,11 +224,13 @@ void main() {
       favourites: favouriteBox = await Hive.openBox<FavouriteMealDBO>(
         'wipe_favourites_$tag',
       ),
+      diarySync: await Hive.openBox<String>('wipe_diary_sync_$tag'),
       sharedAppConfig: appConfigBox,
     );
 
     backing = _MemoryStorage();
     credentials = AiCredentialStorage(backing);
+    syncCredentials = LibrarySyncCredentials(backing);
     widgetStore = _RecordingWidgetStore();
     sut = DeleteAllUserDataUsecase(
       provider,
@@ -231,6 +239,7 @@ void main() {
         _SilentNotificationService(),
       ),
       credentials,
+      syncCredentials,
       calorieWidgetStore: widgetStore,
     );
   });
@@ -360,6 +369,25 @@ void main() {
     expect(favouriteBox.isEmpty, isTrue);
   });
 
+  test('takes server-sync credentials and diary sync state with it', () async {
+    await syncCredentials.writeEndpoint('https://sync.example.test:8449');
+    await syncCredentials.writeToken('secret-token');
+    await syncCredentials.writeVersion('v1');
+    await syncCredentials.writeSyncedAt(DateTime(2026, 1, 1));
+    final diarySyncBox = provider.diarySyncBox;
+    await diarySyncBox.put('version', 'v1');
+    await diarySyncBox.put('applied:diary-1', '1');
+
+    await sut.deleteAll();
+
+    expect(await syncCredentials.readEndpoint(), '');
+    expect(await syncCredentials.readToken(), isNull);
+    expect(await syncCredentials.readVersion(), isNull);
+    expect(await syncCredentials.readSyncedAt(), isNull);
+    expect(diarySyncBox.isEmpty, isTrue);
+    expect(backing.store, isEmpty);
+  });
+
   test('clears the home-screen widget', () async {
     // The widget reads an App Group copy, not Hive, so without this it kept
     // showing the deleted profile's intake and goal until the day ended.
@@ -384,6 +412,7 @@ void main() {
         _SilentNotificationService(),
       ),
       credentials,
+      syncCredentials,
       calorieWidgetStore: failing,
     ).deleteAll();
 
@@ -417,6 +446,7 @@ void main() {
         _SilentNotificationService(),
       ),
       credentials,
+      syncCredentials,
       calorieWidgetStore: widgetStore,
       forgetTipRecord: () =>
           flagWhenTold.add(appConfigBox.get('ConfigKey')!.hasLeftTip),

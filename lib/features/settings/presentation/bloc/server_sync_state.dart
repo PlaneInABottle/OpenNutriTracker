@@ -33,9 +33,10 @@ class ServerSyncInitial extends ServerSyncState {
 }
 
 class ServerSyncLoading extends ServerSyncState {
-  final ServerSyncInfo info;
+  /// Last known configuration, or null before the first read finishes.
+  final ServerSyncInfo? info;
 
-  const ServerSyncLoading({required this.info});
+  const ServerSyncLoading({this.info});
 
   @override
   List<Object?> get props => [info];

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:opennutritracker/core/domain/entity/custom_activity_template_entity.dart';
+import 'package:opennutritracker/core/domain/entity/physical_activity_entity.dart';
 import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/widget/activity_detail_bottom_sheet.dart';
@@ -10,7 +12,15 @@ import 'package:provider/provider.dart';
 
 import '../../fixture/physical_activity_entity_fixtures.dart';
 
-class _FakeActivityDetailBloc extends Fake implements ActivityDetailBloc {}
+class _FakeActivityDetailBloc extends Fake implements ActivityDetailBloc {
+  final List<CustomActivityTemplateEntity> templates;
+
+  _FakeActivityDetailBloc({this.templates = const []});
+
+  @override
+  Future<List<CustomActivityTemplateEntity>>
+  loadCustomActivityTemplates() async => templates;
+}
 
 /// #1317 review: the save can wait for the tracked-day lock with the
 /// screen still open, so Add has to take one tap per save.
@@ -83,5 +93,45 @@ void main() {
     expect(addEnabled(tester), isTrue);
     await tester.tap(addButton());
     expect(saves, 2);
+  });
+
+  testWidgets('a fractional synced template value is not truncated', (
+    tester,
+  ) async {
+    final controller = TextEditingController(text: '0');
+    await tester.pumpWidget(
+      ChangeNotifierProvider<EnergyUnitProvider>(
+        create: (_) => EnergyUnitProvider(),
+        child: MaterialApp(
+          localizationsDelegates: const [S.delegate],
+          supportedLocales: S.supportedLocales,
+          home: Scaffold(
+            body: ActivityDetailBottomSheet(
+              activityEntity: PhysicalActivityEntity.custom,
+              quantityTextController: controller,
+              activityDetailBloc: _FakeActivityDetailBloc(
+                templates: const [
+                  CustomActivityTemplateEntity(
+                    name: 'Koşu',
+                    typicalKcal: 612.5,
+                  ),
+                ],
+              ),
+              onAddButtonPressed:
+                  (_, {templateName, saveAsTemplate = false}) async {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.bookmark_rounded));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('612.5'), findsWidgets);
+
+    await tester.tap(find.text('Koşu'));
+    await tester.pumpAndSettle();
+    expect(controller.text, '612.5');
   });
 }

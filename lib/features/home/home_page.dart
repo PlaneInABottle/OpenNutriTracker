@@ -27,6 +27,7 @@ import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart'
 import 'package:opennutritracker/features/home/presentation/widgets/dashboard_widget.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/fasting_home_chip.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/quick_server_sync_widget.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/quick_water_widget.dart';
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/quick_weight_widget.dart';
@@ -182,7 +183,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 Dimens.spacing16,
                 Dimens.spacing4,
               ),
-              // Wrap rather than Row so the two chips drop onto a second line
+              // Wrap rather than Row so the chips drop onto a second line
               // at large text scale instead of overflowing off the edge.
               child: Wrap(
                 spacing: Dimens.spacing12,
@@ -197,6 +198,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     waterGoalMl: waterGoalMl,
                     usesImperialUnits: usesImperialUnits,
                   ),
+                  const QuickServerSyncWidget(),
                 ],
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
 import 'package:opennutritracker/core/utils/daily_reminder_scheduler.dart';
+import 'package:opennutritracker/core/utils/library_sync_credentials.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/core/utils/tracked_day_reconciler.dart';
@@ -18,8 +19,9 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// the active profile, so the next launch (or the explicit navigation back
 /// to the onboarding route the caller performs) will land on onboarding.
 ///
-/// One thing it clears is **not** per-profile: the AI credential store, which
-/// is keyed by provider and shared by every profile on the device. That is a
+/// Things it clears that are **not** per-profile: the AI credential store and
+/// the device-wide server-sync credentials (address, token, versions and last
+/// sync time). Both are shared by every profile on the device. That is a
 /// deliberate exception rather than an oversight — see [deleteAll] — and the
 /// confirmation dialog says so. The Support page's "you left a tip" line is
 /// the other device-wide flag it clears (#1536).
@@ -28,6 +30,7 @@ class DeleteAllUserDataUsecase {
   final HiveDBProvider _hiveDBProvider;
   final DailyReminderScheduler _reminders;
   final AiCredentialStorage _aiCredentials;
+  final LibrarySyncCredentials _librarySyncCredentials;
   final CalorieWidgetStore _calorieWidgetStore;
 
   /// Tells the running tip jar its record is gone, so a save it is still
@@ -39,11 +42,11 @@ class DeleteAllUserDataUsecase {
   DeleteAllUserDataUsecase(
     this._hiveDBProvider,
     this._reminders,
-    this._aiCredentials, {
+    this._aiCredentials,
+    this._librarySyncCredentials, {
     CalorieWidgetStore? calorieWidgetStore,
     void Function()? forgetTipRecord,
-  }) : _calorieWidgetStore =
-           calorieWidgetStore ?? HomeWidgetCalorieStore(),
+  }) : _calorieWidgetStore = calorieWidgetStore ?? HomeWidgetCalorieStore(),
        _forgetTipRecord = forgetTipRecord;
 
   Future<void> deleteAll() async {
@@ -68,7 +71,12 @@ class DeleteAllUserDataUsecase {
     // profile records it straight away, in the same locked step as the
     // clear: rows it writes from here on are keyed by it, not by the
     // midnight an unrecorded history is assumed to use (#1317).
-    await withTrackedDayLock(() async {
+    //
+    // Runs as a profile-generation bump too: a server sync already in
+    // flight captured its ProfileStamp before the reset, so its diary
+    // apply and marker writes are rejected after this clear instead of
+    // repopulating the reset profile or recreating the cleared markers.
+    await withProfileSwitchLock(() async {
       await Future.wait([
         _hiveDBProvider.configBox.clear(),
         _hiveDBProvider.intakeBox.clear(),
@@ -79,8 +87,13 @@ class DeleteAllUserDataUsecase {
         _hiveDBProvider.waterIntakeBox.clear(),
         _hiveDBProvider.fastingBox.clear(),
         _hiveDBProvider.favouriteMealBox.clear(),
+        _hiveDBProvider.diarySyncBox.clear(),
       ]);
       await recordTrackedDayBoundary(ConfigDataSource(_hiveDBProvider));
+      // Clear the sync credentials before releasing the invalidation lock:
+      // a sync started after the lock release could otherwise capture the
+      // bumped generation as current and still read the old endpoint/token.
+      await _librarySyncCredentials.clearAll();
     });
 
     // The iOS widget reads its own copy of today's figures from the App
@@ -100,7 +113,9 @@ class DeleteAllUserDataUsecase {
 
     // The device-wide exception. This store is keyed by provider, not by
     // profile, so clearing it takes a credential the other profiles share —
-    // which is why the confirmation dialog names it.
+    // which is why the confirmation dialog names it. The server-sync
+    // credentials were the other device-wide exception and were cleared
+    // inside the reset lock above.
     //
     // Keeping it would be the worse trade. The caller lands on onboarding
     // straight after this, and onboarding reads this same store: the profile

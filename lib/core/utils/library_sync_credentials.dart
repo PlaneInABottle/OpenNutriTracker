@@ -3,17 +3,34 @@ import 'package:opennutritracker/core/utils/secure_app_storage_provider.dart';
 
 /// Stores the library-sync configuration: the server address the user
 /// entered (empty until they do — there is no compiled-in server), the
-/// access token for it, the library version the last successful sync
-/// landed, and when that sync happened.
+/// access token for it, the shared library version the last successful
+/// sync landed, and when that sync happened.
+///
+/// The diary phase's version marker and applied entry ids are per
+/// profile and live in the encrypted DiarySyncBox instead — sharing
+/// one marker across profiles would make a second profile skip its own
+/// diary import (see DiarySyncStore).
 ///
 /// Same shape as [AiCredentialStorage]: everything lives in the platform
 /// keystore behind [SecureAppStorageProvider.secureAppStorage], so the
 /// token is never in Hive or preferences. Nothing in here logs a value —
 /// the token in particular must never reach a log line.
+/// Secure storage could not be read or written. Carries no underlying
+/// platform message and no stored value, so it is safe to log and surface.
+class LibrarySyncStorageException implements Exception {
+  const LibrarySyncStorageException();
+
+  @override
+  String toString() => 'LibrarySyncStorageException';
+}
+
 class LibrarySyncCredentials {
   static const _endpointTag = 'LibrarySyncEndpointTag';
   static const _tokenTag = 'LibrarySyncTokenTag';
   static const _versionTag = 'LibrarySyncVersionTag';
+  // v1 stored a device-global diary marker under this tag; kept only so
+  // [clearAll] removes it from installs upgrading from that build.
+  static const _legacyDiaryVersionTag = 'LibrarySyncDiaryVersionTag';
   static const _syncedAtTag = 'LibrarySyncSyncedAtTag';
 
   final FlutterSecureStorage _storage;
@@ -32,6 +49,17 @@ class LibrarySyncCredentials {
   /// The scheme is never guessed on the user's behalf. A path the user
   /// typed is kept as typed, minus a trailing slash, so a
   /// reverse-proxied prefix survives.
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } catch (_, stackTrace) {
+      Error.throwWithStackTrace(
+        const LibrarySyncStorageException(),
+        stackTrace,
+      );
+    }
+  }
+
   static Uri? normalizeEndpoint(String endpoint) {
     final uri = Uri.tryParse(endpoint.trim());
     if (uri == null) return null;
@@ -59,7 +87,7 @@ class LibrarySyncCredentials {
   /// `notConfigured` rather than falling back to any compiled-in
   /// address.
   Future<String> readEndpoint() async {
-    final value = await _storage.read(key: _endpointTag);
+    final value = await _guard(() => _storage.read(key: _endpointTag));
     if (value == null || value.isEmpty) return '';
     return normalizeEndpoint(value)?.toString() ?? '';
   }
@@ -70,17 +98,19 @@ class LibrarySyncCredentials {
   Future<void> writeEndpoint(String endpoint) async {
     final trimmed = endpoint.trim();
     if (trimmed.isEmpty) {
-      await _storage.delete(key: _endpointTag);
+      await _guard(() => _storage.delete(key: _endpointTag));
       return;
     }
     final normalized = normalizeEndpoint(trimmed);
     if (normalized == null) return;
-    await _storage.write(key: _endpointTag, value: normalized.toString());
+    await _guard(
+      () => _storage.write(key: _endpointTag, value: normalized.toString()),
+    );
   }
 
   /// The stored access token, or null when none is stored.
   Future<String?> readToken() async {
-    final value = await _storage.read(key: _tokenTag);
+    final value = await _guard(() => _storage.read(key: _tokenTag));
     if (value == null || value.trim().isEmpty) return null;
     return value.trim();
   }
@@ -90,30 +120,45 @@ class LibrarySyncCredentials {
   Future<void> writeToken(String token) async {
     final trimmed = token.trim();
     if (trimmed.isEmpty) {
-      await _storage.delete(key: _tokenTag);
+      await _guard(() => _storage.delete(key: _tokenTag));
       return;
     }
-    await _storage.write(key: _tokenTag, value: trimmed);
+    await _guard(() => _storage.write(key: _tokenTag, value: trimmed));
   }
 
   /// The library version the last successful sync wrote, or null when no
   /// sync has completed on this device.
   Future<String?> readVersion() async {
-    final value = await _storage.read(key: _versionTag);
+    final value = await _guard(() => _storage.read(key: _versionTag));
     if (value == null || value.isEmpty) return null;
     return value;
   }
 
   Future<void> writeVersion(String version) =>
-      _storage.write(key: _versionTag, value: version);
+      _guard(() => _storage.write(key: _versionTag, value: version));
 
   /// When the last successful sync finished, or null when none has.
   Future<DateTime?> readSyncedAt() async {
-    final value = await _storage.read(key: _syncedAtTag);
+    final value = await _guard(() => _storage.read(key: _syncedAtTag));
     if (value == null || value.isEmpty) return null;
     return DateTime.tryParse(value);
   }
 
-  Future<void> writeSyncedAt(DateTime syncedAt) =>
-      _storage.write(key: _syncedAtTag, value: syncedAt.toIso8601String());
+  Future<void> writeSyncedAt(DateTime syncedAt) => _guard(
+    () => _storage.write(key: _syncedAtTag, value: syncedAt.toIso8601String()),
+  );
+
+  /// Removes the server address, token, library version, legacy diary
+  /// marker and last-sync time. Used by the profile-data reset, which
+  /// treats these device-wide credentials as leaving with the profile so
+  /// the next person cannot sync against the previous user's server.
+  Future<void> clearAll() => _guard(
+    () => Future.wait([
+      _storage.delete(key: _endpointTag),
+      _storage.delete(key: _tokenTag),
+      _storage.delete(key: _versionTag),
+      _storage.delete(key: _legacyDiaryVersionTag),
+      _storage.delete(key: _syncedAtTag),
+    ]),
+  );
 }

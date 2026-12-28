@@ -17,6 +17,10 @@
 /// counts activity templates upserted by name; [favouritesApplied]
 /// counts records newly starred and [favouritesSkipped] the entries
 /// left alone (already starred, or no matching record).
+///
+/// [diaryApplied] counts server diary entries written to this profile;
+/// [diarySkipped] counts entries rejected while parsing, already present
+/// locally, or otherwise not applied.
 class LibrarySyncResult {
   final int createdMeals;
   final int updatedMeals;
@@ -29,6 +33,8 @@ class LibrarySyncResult {
   final int templatesApplied;
   final int favouritesApplied;
   final int favouritesSkipped;
+  final int diaryApplied;
+  final int diarySkipped;
   final String libraryVersion;
   final bool upToDate;
 
@@ -44,7 +50,23 @@ class LibrarySyncResult {
     this.templatesApplied = 0,
     this.favouritesApplied = 0,
     this.favouritesSkipped = 0,
+    this.diaryApplied = 0,
+    this.diarySkipped = 0,
     required this.libraryVersion,
     this.upToDate = false,
   });
+
+  /// Whether this sync wrote something the UI should reload for: library
+  /// records/photos, templates, favourites, or diary entries. Skipped rows
+  /// and an up-to-date short-circuit do not count.
+  bool get hasDataChanges =>
+      !upToDate &&
+      (createdMeals > 0 ||
+          updatedMeals > 0 ||
+          createdRecipes > 0 ||
+          updatedRecipes > 0 ||
+          photosApplied > 0 ||
+          templatesApplied > 0 ||
+          favouritesApplied > 0 ||
+          diaryApplied > 0);
 }

@@ -33,6 +33,17 @@ class ServerSyncSaveRequested extends ServerSyncEvent {
   List<Object?> get props => [endpoint];
 }
 
+/// Run a sync with the stored configuration, without saving anything.
+///
+/// This is the one-tap home chip: when nothing usable is stored it
+/// fails with `notConfigured` so the chip can open the setup dialog.
+class ServerSyncQuickUpdateRequested extends ServerSyncEvent {
+  const ServerSyncQuickUpdateRequested();
+
+  @override
+  List<Object?> get props => [];
+}
+
 /// Save the typed configuration, then run a sync with it.
 class ServerSyncNowRequested extends ServerSyncEvent {
   final String endpoint;
